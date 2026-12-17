@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>🎓 Portail Scolaire — Mobile & GitHub Pages</title>
+<title>🎓 Portail Scolaire — Mobile, Anonymat & Rapport PDF</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -13,6 +13,10 @@
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);padding:10px;min-height:100vh;display:flex;justify-content:center;transition:background .25s,color .25s;overflow-x:hidden}
 .app{max-width:1500px;width:100%;min-width:0}
+
+.full-name-h{display:inline-flex;flex-direction:row;align-items:baseline;gap:5px;white-space:nowrap}
+.full-name-h .fn-first{font-weight:700}
+.full-name-h .fn-last{font-weight:900;text-transform:uppercase;letter-spacing:.2px}
 
 /* LOGIN */
 .login-ov{position:fixed;inset:0;background:linear-gradient(135deg,#1d4ed8 0%,#4f46e5 50%,#7c3aed 100%);display:flex;align-items:center;justify-content:center;z-index:9999;padding:16px}
@@ -96,6 +100,19 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .insight-item strong{display:block;font-size:12px;margin-bottom:1px}
 .insight-item span{color:var(--text2)}
 
+/* RAPPORT 4 AXES & COMPARATIF */
+.report-4grid{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:12px}
+@media(min-width:640px){.report-4grid{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:1024px){.report-4grid{grid-template-columns:repeat(4,1fr)}}
+.report-pillar{background:var(--bg2);border:1.5px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.report-pillar-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.report-pillar-title{font-size:11.5px;font-weight:900;text-transform:uppercase;color:var(--text2)}
+.report-pillar-val{font-size:18px;font-weight:900;color:var(--primary)}
+.report-pillar-cmp{font-size:11px;font-weight:700;color:var(--text2)}
+.report-pillar-note{font-size:11px;color:var(--muted);line-height:1.35}
+.progress-mini{height:6px;background:var(--bg3);border-radius:10px;overflow:hidden}
+.progress-mini > span{display:block;height:100%;background:linear-gradient(90deg,var(--primary),var(--success));border-radius:10px}
+
 /* DASHBOARD LAYOUT */
 .dash-layout{display:flex;flex-direction:column;gap:12px;position:relative}
 @media(min-width:961px){.dash-layout{flex-direction:row;align-items:flex-start;transition:gap .35s cubic-bezier(.22,1,.36,1)}}
@@ -148,7 +165,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .inspector-toggle-btn{background:var(--bg3);border:1px solid var(--border);border-radius:30px;padding:3px 10px;font-size:10.5px;font-weight:700;color:var(--text2);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
 .inspector-toggle-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
 
-/* BOUTON SUSPENSE 5S */
+/* SUSPENSE 5S */
 .btn-suspense{padding:5px 12px;border-radius:40px;border:2px solid #ec4899;background:linear-gradient(135deg,#fdf2f8,#f5f3ff);color:#db2777;font-weight:900;font-size:11px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:all .3s;box-shadow:0 2px 10px rgba(236,72,153,.2);font-family:inherit}
 .btn-suspense .suspense-emoji{display:inline-block;font-size:12.5px}
 .btn-suspense.active{background:linear-gradient(135deg,#ec4899 0%,#8b5cf6 50%,#3b82f6 100%);color:#fff;border-color:transparent;animation:suspensePulse 1.6s ease-in-out infinite;background-size:200% 200%}
@@ -167,7 +184,7 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .suspense-progress-track{flex:1;min-width:90px;max-width:220px;height:6px;background:rgba(236,72,153,.2);border-radius:10px;overflow:hidden}
 .suspense-progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#ec4899,#8b5cf6,#3b82f6);transition:width .1s linear}
 
-/* CONTROLE ANIMATION SYNCHRONISÉ */
+/* ANIMATION CONTROLS */
 .anim-control{display:inline-flex;align-items:center;gap:3px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:3px 6px;flex-wrap:wrap;max-width:100%}
 .anim-control label{font-size:9.5px;font-weight:800;color:var(--text2);text-transform:uppercase;white-space:nowrap}
 .anim-control .anim-input{width:58px;padding:2px 5px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);color:var(--text);font-size:11px;font-weight:800;text-align:center;font-family:inherit;outline:none}
@@ -180,14 +197,13 @@ body{font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
 .anim-control .anim-slow-sel{padding:2px 5px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:10px;font-weight:800;cursor:pointer;outline:none}
 .anim-control .anim-unit{font-size:9.5px;color:var(--muted);font-weight:700}
 
-/* CHARTS — OPTIMISÉS POUR SMARTPHONE */
+/* CHARTS */
 .chart-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-bottom:12px}
 @media(min-width:961px){.chart-grid{grid-template-columns:1fr 1fr}}
 .chart-box{background:var(--card);border-radius:var(--radius);padding:12px;border:1px solid var(--border);box-shadow:var(--shadow);margin-bottom:12px;min-width:0}
 @media(min-width:768px){.chart-box{padding:14px 16px}}
 .chart-box-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
 .chart-box-head h3{font-size:13.5px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-
 .chart-scroll-x{width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;border-radius:10px}
 .chart-wrap{position:relative;height:250px;width:100%;min-width:0}
 @media(min-width:768px){.chart-wrap{height:285px}}
@@ -292,10 +308,19 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
 .material-meta{font-size:11px;color:var(--muted);font-weight:600}
 .material-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-top:8px;border-top:1px solid var(--border)}
 
+/* PRINT / PDF REPORT */
+.print-only-header{display:none}
 @media print{
-  body{background:#fff!important;color:#000!important;padding:0!important}
-  .tabs,.h-actions,.anim-control,.btn-suspense,.btn-reroll,.sidebar-reopen-btn,.dash-sidebar,.modal,.toast{display:none!important}
-  .card,.chart-box,.kpi{box-shadow:none!important;border:1px solid #ccc!important;break-inside:avoid}
+  @page{size:A4 portrait;margin:12mm}
+  body{background:#fff!important;color:#111!important;padding:0!important;font-size:11pt}
+  .tabs,.h-actions,.anim-control,.btn-suspense,.btn-reroll,.sidebar-reopen-btn,.dash-sidebar,.modal,.toast,.no-print{display:none!important}
+  .print-only-header{display:block!important;border-bottom:2px solid #2563eb;padding-bottom:8px;margin-bottom:12px}
+  .card,.chart-box,.kpi,.report-pillar{box-shadow:none!important;background:#fff!important;color:#111!important;border:1px solid #d1d5db!important;break-inside:avoid}
+  .chart-scroll-x{overflow:visible!important}
+  .chart-wrap{height:220px!important;width:100%!important}
+  .chart-wrap.lg{height:260px!important;width:100%!important}
+  .table-wrap{overflow:visible!important}
+  table{min-width:100%!important;font-size:10pt}
 }
 </style>
 </head>
@@ -315,12 +340,12 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
 
     <div id="staffLoginForm">
       <input type="text" id="loginCodeStaff" class="code-input" placeholder="•••••••" maxlength="7" inputmode="numeric" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'')" onkeydown="if(event.key==='Enter')doLogin()" />
-      <div class="code-hint"><i class="fas fa-key"></i> Code à 7 chiffres fourni par l'administration</div>
+      <div class="code-hint"><i class="fas fa-key"></i> Code à 7 chiffres · Noms/prénoms fictifs permutés pour test</div>
     </div>
 
     <div id="studentLoginForm" style="display:none;">
       <input type="text" id="loginCode" class="code-input" placeholder="••••••" maxlength="6" inputmode="numeric" autocomplete="off" oninput="this.value=this.value.replace(/\D/g,'')" onkeydown="if(event.key==='Enter')doLogin()" />
-      <div class="code-hint"><i class="fas fa-key"></i> Code à 6 chiffres fourni par l'école · Identités camarades mixées</div>
+      <div class="code-hint"><i class="fas fa-user-secret"></i> Code à 6 chiffres · Autres élèves toujours anonymes</div>
     </div>
 
     <button class="btn-main" id="loginBtn" onclick="doLogin()">Se connecter</button>
@@ -333,13 +358,12 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
   <header class="header">
     <div class="brand"><i class="fas fa-shield-halved"></i><span id="appTitle">Espace Staff</span></div>
     <div class="h-actions">
-      <span class="privacy-pill" id="privacyBadge" style="display:none;"><i class="fas fa-shuffle"></i> Noms/Prénoms mixés</span>
+      <span class="privacy-pill" id="privacyBadge"><i class="fas fa-user-secret"></i> Test fictif &amp; anonymat</span>
       <span class="badge-user"><i class="fas fa-user"></i> <span id="userName">—</span> <span id="userRole" style="opacity:.7;margin-left:2px"></span></span>
-      <button class="icon-btn" id="btnMixToggle" onclick="toggleMixNames()" title="Mixer aléatoirement les noms et prénoms entre les élèves"><i class="fas fa-shuffle"></i> <span>Mix</span></button>
-      <button class="icon-btn" id="btnRemapNames" onclick="rerollNameMix(true)" style="display:none;" title="Nouveau mélange aléatoire"><i class="fas fa-dice"></i> <span>Re-mixer</span></button>
+      <button class="icon-btn active" id="btnPermuteToggle" onclick="rerollPermutedNames(true)" title="Permuter à nouveau les noms et prénoms fictifs de test"><i class="fas fa-shuffle"></i> <span>Permuter</span></button>
       <button class="icon-btn" onclick="syncAllAnimationsPrompt()" title="Synchroniser la durée d'animation de tous les graphiques"><i class="fas fa-sync-alt"></i> <span>Sync</span></button>
       <button class="icon-btn" onclick="exportGradesCSV()" title="Exporter en CSV"><i class="fas fa-file-csv"></i> <span>CSV</span></button>
-      <button class="icon-btn" onclick="window.print()" title="Imprimer"><i class="fas fa-print"></i></button>
+      <button class="icon-btn" onclick="window.print()" title="Imprimer ou enregistrer en PDF"><i class="fas fa-file-pdf"></i> <span>PDF</span></button>
       <button class="icon-btn" onclick="toggleTheme()" title="Thème clair/sombre"><i class="fas fa-moon" id="themeIcon"></i></button>
       <button class="btn-out" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Sortir</button>
     </div>
@@ -356,7 +380,7 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
   </div>
 
   <div class="tabs" id="studentTabs" style="display:none;">
-    <button class="tab active" data-pane="paneStudentDash" onclick="switchTab(this)">📈 Mon dashboard</button>
+    <button class="tab active" data-pane="paneStudentDash" onclick="switchTab(this)">📈 Mon dashboard &amp; PDF</button>
     <button class="tab" data-pane="paneMaterials" onclick="switchTab(this)">📚 Cours</button>
   </div>
 
@@ -541,7 +565,7 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
   <!-- ÉLÈVES -->
   <div id="paneStudents" class="pane">
     <div class="card">
-      <h2><i class="fas fa-users"></i> Liste des élèves
+      <h2><i class="fas fa-users"></i> Liste des élèves (noms permutés de test)
         <button class="btn btn-success btn-sm" onclick="openModalStudent()"><i class="fas fa-plus"></i> Ajouter</button>
       </h2>
       <div class="filter-bar">
@@ -552,7 +576,7 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
         <input type="text" class="input" id="searchStudents" placeholder="🔍 Rechercher..." oninput="renderStudents()" style="flex:1;min-width:140px;padding:7px 12px;font-size:12px;" />
       </div>
       <div class="table-wrap"><table>
-        <thead><tr><th>Code</th><th>Nom</th><th>Prénom</th><th>Classe</th><th>Niveau</th><th>Moyenne</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Code</th><th>Identité (Prénom NOM)</th><th>Classe</th><th>Niveau</th><th>Moyenne</th><th>Actions</th></tr></thead>
         <tbody id="tbodyStudents"></tbody>
       </table></div>
     </div>
@@ -590,7 +614,7 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
       <h2><i class="fas fa-list"></i> Détail par élève</h2>
       <div class="table-wrap" style="max-height:560px;overflow-y:auto;">
         <table>
-          <thead><tr><th>Élève</th><th>Classe</th><th>Sem.</th><th>Prép.</th><th>Écrit.</th><th>Attent.</th><th>Partic.</th><th>Rang</th><th>Sévérité</th><th>Note prof</th><th>Actions</th></tr></thead>
+          <thead><tr><th>Élève (Prénom NOM)</th><th>Classe</th><th>Sem.</th><th>Prép.</th><th>Écrit.</th><th>Attent.</th><th>Partic.</th><th>Rang</th><th>Sévérité</th><th>Note prof</th><th>Actions</th></tr></thead>
           <tbody id="tbodyBehavior"></tbody>
         </table>
       </div>
@@ -618,7 +642,7 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
       </div>
       <div id="notesHint" style="font-size:12px;color:var(--muted);margin-bottom:10px;"></div>
       <div class="table-wrap"><table>
-        <thead><tr><th>Élève</th><th>Note</th><th>/20</th><th>Absent</th><th>Commentaire</th></tr></thead>
+        <thead><tr><th>Élève (Prénom NOM)</th><th>Note</th><th>/20</th><th>Absent</th><th>Commentaire</th></tr></thead>
         <tbody id="tbodyNotes"></tbody>
       </table></div>
     </div>
@@ -627,7 +651,7 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
   <!-- COURS -->
   <div id="paneMaterials" class="pane">
     <div class="card">
-      <h2><i class="fas fa-book-open"></i> Cours & Exercices
+      <h2><i class="fas fa-book-open"></i> Cours &amp; Exercices
         <span id="staffMaterialBtns" style="margin-left:auto;display:flex;gap:8px;">
           <button class="btn btn-primary btn-sm" onclick="openModalMaterial('cours')"><i class="fas fa-plus"></i> Cours</button>
         </span>
@@ -666,9 +690,9 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
     </div>
   </div>
 
-  <!-- ÉLÈVE / PARENT DASHBOARD -->
+  <!-- ÉLÈVE / PARENT DASHBOARD + RAPPORT PDF COMPARATIF -->
   <div id="paneStudentDash" class="pane">
-    <div class="filter-bar">
+    <div class="filter-bar no-print">
       <label>Semaine</label>
       <select id="studentWeekFilter" onchange="onStudentWeekChange()">
         <option value="all">— Toutes semaines —</option>
@@ -681,19 +705,35 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
       <button class="toggle-btn active" id="btnStudentPassLine" onclick="toggleStudentPassLine()"><i class="fas fa-check-double"></i> Seuil 10</button>
       <button class="btn-suspense" id="btnStudentSuspense" onclick="toggleStudentSuspense()"><span class="suspense-emoji">🎲</span> <span id="studentSuspenseLabel">Suspense 5s</span></button>
       <button class="btn-reroll" id="btnRerollStudentSuspense" onclick="rerollSuspense(true)"><i class="fas fa-dice"></i> Re-tirer</button>
+      <button class="toggle-btn" onclick="window.print()" style="background:var(--primary);color:#fff;border-color:var(--primary)"><i class="fas fa-file-pdf"></i> Rapport PDF</button>
       <span class="info-pill" id="studentClassPill">Classe</span>
+    </div>
+
+    <div class="print-only-header" id="pdfReportBanner">
+      <h1 style="font-size:18pt;color:#17233c;margin-bottom:4px">📄 Bilan &amp; Rapport Comparatif Parent — Portail Scolaire</h1>
+      <div id="pdfReportMeta" style="font-size:10.5pt;color:#4a5f7a"></div>
     </div>
 
     <div class="kpis" id="studentKpis"></div>
     <div class="insight-bar" id="studentInsights"></div>
 
+    <!-- ZONE RAPPORT CLAIRE : 4 CRITÈRES DE SUIVI + COMPARAISON CLASSE -->
+    <div class="card" id="parentReportZone">
+      <h2><i class="fas fa-clipboard-check" style="color:var(--success)"></i> Zone Rapport Parent — 4 Critères de Suivi &amp; Comparaison Classe
+        <span id="reportScopeChip" class="chip info">Global</span>
+        <button class="btn btn-primary btn-sm no-print" onclick="window.print()"><i class="fas fa-file-pdf"></i> Exporter / Imprimer PDF</button>
+      </h2>
+      <div class="report-4grid" id="reportFourPillars"></div>
+      <div class="insight-bar" id="reportComparisonSummary" style="margin-bottom:0"></div>
+    </div>
+
     <div class="chart-box">
       <div class="chart-box-head">
-        <h3><i class="fas fa-ranking-star" style="color:var(--purple)"></i> Classement de la classe <span id="studentScopeBadge" class="chip info">Global</span></h3>
-        <div class="anim-control" id="ctrl-studentRankChart"></div>
+        <h3><i class="fas fa-ranking-star" style="color:var(--purple)"></i> Classement de la classe (camarades anonymes) <span id="studentScopeBadge" class="chip info">Global</span></h3>
+        <div class="anim-control no-print" id="ctrl-studentRankChart"></div>
       </div>
 
-      <div class="suspense-banner" id="studentSuspenseBanner">
+      <div class="suspense-banner no-print" id="studentSuspenseBanner">
         <span>🎲 Suspense 5s : classement mélangé !</span>
         <div class="suspense-progress-track"><div class="suspense-progress-fill" id="studentSuspenseBar"></div></div>
         <span id="studentSuspenseTimer">5.0s</span>
@@ -708,14 +748,14 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
       <div class="chart-box">
         <div class="chart-box-head">
           <h3><i class="fas fa-arrow-trend-up" style="color:var(--primary)"></i> Ma progression vs Classe</h3>
-          <div class="anim-control" id="ctrl-studentProgChart"></div>
+          <div class="anim-control no-print" id="ctrl-studentProgChart"></div>
         </div>
         <div class="chart-wrap"><canvas id="chartStudentProg"></canvas></div>
       </div>
       <div class="chart-box">
         <div class="chart-box-head">
           <h3><i class="fas fa-chart-column" style="color:var(--purple)"></i> Mes notes par contrôle</h3>
-          <div class="anim-control" id="ctrl-studentEvalChart"></div>
+          <div class="anim-control no-print" id="ctrl-studentEvalChart"></div>
         </div>
         <div class="chart-wrap"><canvas id="chartStudentEval"></canvas></div>
       </div>
@@ -724,37 +764,37 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
     <div class="chart-grid">
       <div class="chart-box">
         <div class="chart-box-head">
-          <h3><i class="fas fa-heart-pulse" style="color:var(--success)"></i> Mon comportement (/20)</h3>
-          <div class="anim-control" id="ctrl-studentBehaviorChart"></div>
+          <h3><i class="fas fa-heart-pulse" style="color:var(--success)"></i> Mon comportement &amp; discipline (/20)</h3>
+          <div class="anim-control no-print" id="ctrl-studentBehaviorChart"></div>
         </div>
         <div class="chart-wrap"><canvas id="chartStudentBehavior"></canvas></div>
       </div>
       <div class="chart-box">
         <div class="chart-box-head">
-          <h3><i class="fas fa-comments" style="color:var(--primary)"></i> Remarques & Observations</h3>
+          <h3><i class="fas fa-comments" style="color:var(--primary)"></i> Remarques &amp; Observations</h3>
         </div>
         <div id="studentRemarksList" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </div>
 
     <div class="card">
-      <h2><i class="fas fa-list-check"></i> Mes notes détaillées</h2>
+      <h2><i class="fas fa-list-check"></i> Mes notes, durées &amp; comparaison classe</h2>
       <div class="table-wrap"><table>
-        <thead><tr><th>Contrôle</th><th>Semaine</th><th>Note brute</th><th>Sur /20</th><th>Moy. classe</th><th>Écart</th><th>Commentaire</th></tr></thead>
+        <thead><tr><th>Contrôle</th><th>Semaine</th><th>Note brute</th><th>Sur /20</th><th>Durée / Estimée</th><th>Moy. classe</th><th>Écart</th><th>Commentaire</th></tr></thead>
         <tbody id="studentNotesTable"></tbody>
       </table></div>
     </div>
 
     <div class="card">
-      <h2><i class="fas fa-clipboard-check"></i> Mon comportement hebdomadaire</h2>
+      <h2><i class="fas fa-clipboard-check"></i> Suivi hebdomadaire de discipline &amp; avancement</h2>
       <div class="table-wrap"><table>
-        <thead><tr><th>Semaine</th><th>Prép.</th><th>Écrit.</th><th>Attent.</th><th>Partic.</th><th>Rang</th><th>Appréciation</th><th>Remarque</th></tr></thead>
+        <thead><tr><th>Semaine</th><th>Prép.</th><th>Écrit.</th><th>Attent.</th><th>Partic.</th><th>Rang</th><th>Discipline</th><th>Remarque</th></tr></thead>
         <tbody id="studentBehaviorTable"></tbody>
       </table></div>
     </div>
 
     <div class="card">
-      <h2><i class="fas fa-users-viewfinder"></i> Classement de la classe (camarades mixés)</h2>
+      <h2><i class="fas fa-users-viewfinder"></i> Classement anonyme de la classe</h2>
       <div class="table-wrap"><table>
         <thead><tr><th>Rang</th><th>Identité</th><th>Moyenne</th><th>Écart moy.</th></tr></thead>
         <tbody id="studentAnonRankTable"></tbody>
@@ -767,8 +807,8 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
 <div class="modal" id="modalStudent"><div class="modal-box">
   <button class="modal-close-x" onclick="closeModal('modalStudent')"><i class="fas fa-times"></i></button>
   <h2><i class="fas fa-user-plus"></i> Nouvel élève</h2>
-  <div class="form-group"><label>Nom *</label><input id="sNom" /></div>
   <div class="form-group"><label>Prénom *</label><input id="sPrenom" /></div>
+  <div class="form-group"><label>Nom *</label><input id="sNom" /></div>
   <div class="form-group"><label>Classe</label><select id="sClasse"></select></div>
   <div class="form-group"><label>Code 6 chiffres (auto si vide)</label><input id="sCode" maxlength="6" placeholder="100058" /></div>
   <div class="modal-actions"><button class="btn btn-outline" onclick="closeModal('modalStudent')">Annuler</button><button class="btn btn-primary" onclick="saveStudent()">Enregistrer</button></div>
@@ -779,8 +819,8 @@ textarea.input{border-radius:12px;min-height:70px;resize:vertical}
   <h2><i class="fas fa-user-edit"></i> Modifier l'élève</h2>
   <input type="hidden" id="esId" />
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-    <div class="form-group"><label>Nom *</label><input id="esNom" /></div>
     <div class="form-group"><label>Prénom *</label><input id="esPrenom" /></div>
+    <div class="form-group"><label>Nom *</label><input id="esNom" /></div>
   </div>
   <div class="form-group"><label>Code d'accès (6 chiffres)</label><input id="esCode" maxlength="6" /></div>
   <div class="form-group"><label>Classe</label><select id="esClasse"></select></div>
@@ -986,8 +1026,8 @@ let suspenseOrderStaff = [];
 let suspenseOrderStudent = [];
 let suspenseTimers = {};
 
-let mixNamesActive = false;
-let mixedIdentityMap = {};
+/* Permutation fictive de test (toujours active pour éviter d'exposer les vrais noms lors des tests) */
+let permutedMap = {}; // studentId -> { prenom, nom, anonCode }
 
 let animDurations = {
   mainChart: 1200, chartDist: 1000, chartProg: 1000, chartClassCompare: 1000,
@@ -1008,7 +1048,6 @@ function saveAnimPrefs(){
   try { localStorage.setItem('ps_anim_durations', JSON.stringify(animDurations)); } catch(_) {}
 }
 
-/* Ajuste la largeur du conteneur de graphique en mode vertical sur smartphone si beaucoup d'éléments */
 function applyMobileChartScrollWidth(wrapId, count, isHorizontal){
   const wrap = $(wrapId);
   if (!wrap) return;
@@ -1020,81 +1059,80 @@ function applyMobileChartScrollWidth(wrapId, count, isHorizontal){
   }
 }
 
-/* MIXAGE ALÉATOIRE DES NOMS ET PRÉNOMS */
-function buildRandomMixedIdentities(){
-  mixedIdentityMap = {};
-  if (!students || !students.length) return;
-  const fallbackPrenoms = ['Yassine','Salma','Adam','Lina','Omar','Ines','Rayan','Nour','Mehdi','Sofia','Aya','Sami','Kenza','Ziad','Malak','Amine','Sara','Walid','Hiba','Nabil'];
-  const fallbackNoms = ['Alami','Bennani','Chraibi','Idrissi','Tazi','Berrada','Fassi','Mansouri','El Amrani','Ouazzani','Benjelloun','Sefrioui','Lahlou','Kettani','Ziani','Rami','Hassani','Naciri','Tahiri','Chakir'];
-  const pool = students.filter(s => !(currentUser?.role === 'student' && String(s.id) === String(currentUser.id)));
-  let prenoms = pool.map(s => (s.prenom || '').trim()).filter(Boolean);
-  let noms = pool.map(s => (s.nom || '').trim()).filter(Boolean);
-  if (prenoms.length < 2) prenoms = [...prenoms, ...fallbackPrenoms];
-  if (noms.length < 2) noms = [...noms, ...fallbackNoms];
-  const shuffledP = ultraRandomShuffle(prenoms);
-  const shuffledN = ultraRandomShuffle(noms);
-  const usedPairs = new Set();
+/* ═══════════════════════════════════════════════════════════
+   PERMUTATION FICTIVE & ANONYMAT STRICT CÔTÉ ÉLÈVE / PARENT
+   ═══════════════════════════════════════════════════════════ */
+const TEST_FIRST_NAMES = [
+  'Yassine','Salma','Adam','Lina','Omar','Ines','Rayan','Nour','Mehdi','Sofia',
+  'Aya','Sami','Kenza','Ziad','Malak','Amine','Sara','Walid','Hiba','Nabil',
+  'Youssef','Mariam','Tariq','Camille','Lucas','Chloé','Nolan','Jade','Karim','Leila'
+];
+const TEST_LAST_NAMES = [
+  'Alami','Bennani','Chraibi','Idrissi','Tazi','Berrada','Fassi','Mansouri','El Amrani','Ouazzani',
+  'Benjelloun','Sefrioui','Lahlou','Kettani','Ziani','Rami','Hassani','Naciri','Tahiri','Chakir',
+  'Moreau','Laurent','Bernard','Dubois','Rousseau','Blanc','Guerin','Faure','Lambert','Chevalier'
+];
 
-  pool.forEach((s, i) => {
-    const realP = (s.prenom || '').trim();
-    const realN = (s.nom || '').trim();
-    let p = shuffledP[i % shuffledP.length];
-    let n = shuffledN[(i + 1) % shuffledN.length];
-    let guard = 0;
-    while (guard < 40 && ((p.toLowerCase() === realP.toLowerCase() && n.toLowerCase() === realN.toLowerCase()) || p.toLowerCase() === realP.toLowerCase() || n.toLowerCase() === realN.toLowerCase() || usedPairs.has((p + '|' + n).toLowerCase()))) {
-      p = shuffledP[(i + guard + 1) % shuffledP.length];
-      n = shuffledN[(i + guard * 2 + 3) % shuffledN.length];
-      guard++;
+function buildPermutedTestIdentities(){
+  permutedMap = {};
+  if (!students || !students.length) return;
+  const fPool = ultraRandomShuffle(TEST_FIRST_NAMES);
+  const lPool = ultraRandomShuffle(TEST_LAST_NAMES);
+
+  students.forEach((s, idx) => {
+    const sid = String(s.id);
+    const isSelf = currentUser?.role === 'student' && sid === String(currentUser.id);
+    if (isSelf) {
+      permutedMap[sid] = {
+        prenom: (s.prenom || 'Élève').trim(),
+        nom: (s.nom || 'Connecté').trim(),
+        anonLabel: `${(s.prenom || 'Élève').trim()} ${(s.nom || '').trim()}`.trim()
+      };
+    } else {
+      const f = fPool[idx % fPool.length];
+      const l = lPool[(idx * 3 + 1) % lPool.length];
+      permutedMap[sid] = {
+        prenom: f,
+        nom: l,
+        anonLabel: `Anonyme #${idx + 1} (${f} ${l.toUpperCase()})`
+      };
     }
-    usedPairs.add((p + '|' + n).toLowerCase());
-    mixedIdentityMap[String(s.id)] = { prenom: p, nom: n };
   });
 }
 
-function isStudentMasked(studentId){
-  if (!currentUser) return true;
-  if (currentUser.role === 'student') return String(studentId) !== String(currentUser.id);
-  return Boolean(mixNamesActive);
-}
-
-function getStudentIdentityParts(student){
-  if (!student) return { prenom: 'Élève', nom: 'Anonyme', isMixed: false };
+function getHorizontalNameHtml(student){
+  if (!student) return '<span class="full-name-h"><span class="fn-first">Élève</span> <span class="fn-last">ANONYME</span></span>';
   const sid = String(student.id);
-  if (isStudentMasked(sid)) {
-    if (!mixedIdentityMap[sid]) buildRandomMixedIdentities();
-    const m = mixedIdentityMap[sid];
-    if (m) return { prenom: m.prenom, nom: m.nom, isMixed: true };
+  if (!permutedMap[sid]) buildPermutedTestIdentities();
+  const entry = permutedMap[sid];
+  const isOtherStudent = currentUser?.role === 'student' && sid !== String(currentUser.id);
+
+  if (isOtherStudent) {
+    // Anonymat strict pour les autres élèves côté élève/parent
+    return `<span class="full-name-h"><span class="fn-first">Camarade</span> <span class="fn-last">#${entry.prenom.slice(0,3).toUpperCase()}-${entry.nom.slice(0,3).toUpperCase()}</span></span>`;
   }
-  return { prenom: student.prenom || '', nom: student.nom || '', isMixed: false };
+  return `<span class="full-name-h"><span class="fn-first">${esc(entry.prenom)}</span> <span class="fn-last">${esc(entry.nom)}</span></span>`;
 }
 
-function displayStudentName(student){
-  const parts = getStudentIdentityParts(student);
-  return `${parts.prenom} ${parts.nom}`.trim() || 'Élève';
-}
-
-function toggleMixNames(){
-  if (!currentUser || currentUser.role === 'student') {
-    toast('Les noms/prénoms des camarades sont automatiquement mixés.', 'ok');
-    return;
+function displayStudentNameText(student){
+  if (!student) return 'Élève Anonyme';
+  const sid = String(student.id);
+  if (!permutedMap[sid]) buildPermutedTestIdentities();
+  const entry = permutedMap[sid];
+  const isOtherStudent = currentUser?.role === 'student' && sid !== String(currentUser.id);
+  if (isOtherStudent) {
+    return `Camarade ${entry.prenom} ${entry.nom.toUpperCase()}`;
   }
-  mixNamesActive = !mixNamesActive;
-  if (mixNamesActive) buildRandomMixedIdentities();
-  $('btnMixToggle').classList.toggle('active', mixNamesActive);
-  $('btnRemapNames').style.display = mixNamesActive ? 'inline-flex' : 'none';
-  $('privacyBadge').style.display = mixNamesActive ? 'inline-flex' : 'none';
-  toast(mixNamesActive ? '🔀 Noms et prénoms mélangés aléatoirement !' : '👁️ Vrais noms et prénoms rétablis');
-  renderDashboard(); renderBehavior(); renderStudents();
+  return `${entry.prenom} ${entry.nom.toUpperCase()}`.trim();
 }
-window.toggleMixNames = toggleMixNames;
 
-function rerollNameMix(notify = true){
-  buildRandomMixedIdentities();
-  if (notify) toast('🎲 Nouveau brassage aléatoire des noms et prénoms !');
+function rerollPermutedNames(notify = true){
+  buildPermutedTestIdentities();
+  if (notify) toast('🔀 Noms et prénoms fictifs permutés !');
   if (currentUser?.role === 'student') renderStudentDash();
   else { renderDashboard(); renderBehavior(); renderStudents(); }
 }
-window.rerollNameMix = rerollNameMix;
+window.rerollPermutedNames = rerollPermutedNames;
 
 function toast(msg, type='ok'){
   const t=$('toast');
@@ -1156,7 +1194,7 @@ async function doLogin(){
       if (error) throw new Error(error.message);
       if (!data) throw new Error('Code inconnu.');
       if (data.actif === false) throw new Error('Ce compte est désactivé.');
-      currentUser = { id: data.id, name: (data.prenom+' '+data.nom).trim(), role: 'student', data };
+      currentUser = { id: data.id, name: `${(data.prenom||'').trim()} ${(data.nom||'').trim().toUpperCase()}`.trim(), role: 'student', data };
       await enterApp('student');
     }
   } catch(err) { errEl.textContent=err.message; errEl.style.display='block'; }
@@ -1173,12 +1211,10 @@ async function enterApp(role){
     $('appTitle').textContent='Espace Staff';
     $('staffTabs').style.display='flex'; $('studentTabs').style.display='none';
     $('staffMaterialBtns').style.display='flex';
-    $('btnMixToggle').style.display='inline-flex';
-    $('btnRemapNames').style.display = mixNamesActive ? 'inline-flex' : 'none';
-    $('privacyBadge').style.display = mixNamesActive ? 'inline-flex' : 'none';
+    $('privacyBadge').innerHTML='<i class="fas fa-shuffle"></i> Noms permutés (test)';
     if (currentUser.role==='director') $('tabAdmin').style.display='inline-block';
     await loadStaffData();
-    if (mixNamesActive) buildRandomMixedIdentities();
+    buildPermutedTestIdentities();
     populateClassFilters();
     populateStaffScopeFilters();
     switchTab(document.querySelector('#staffTabs .tab[data-pane="paneDash"]'));
@@ -1186,12 +1222,9 @@ async function enterApp(role){
     $('appTitle').textContent='Espace Élève & Parent';
     $('staffTabs').style.display='none'; $('studentTabs').style.display='flex';
     $('staffMaterialBtns').style.display='none';
-    $('btnMixToggle').style.display='none';
-    $('btnRemapNames').style.display='inline-flex';
-    $('privacyBadge').style.display='inline-flex';
-    $('privacyBadge').innerHTML='<i class="fas fa-shuffle"></i> Camarades mixés';
+    $('privacyBadge').innerHTML='<i class="fas fa-user-secret"></i> Camarades anonymes';
     await loadStudentData();
-    buildRandomMixedIdentities();
+    buildPermutedTestIdentities();
     populateStudentScopeFilters();
     switchTab(document.querySelector('#studentTabs .tab[data-pane="paneStudentDash"]'));
   }
@@ -1223,21 +1256,14 @@ function populateStaffScopeFilters(){
 }
 
 function updateDashEvalDropdown(){
-  const wVal = $('dashWeekFilter')?.value || 'all';
-  const clsVal = $('dashClassFilter')?.value || 'all';
-  const lvlVal = $('dashLevelFilter')?.value || 'all';
+  const wVal = $('dashWeekFilter')?.value || 'all', clsVal = $('dashClassFilter')?.value || 'all', lvlVal = $('dashLevelFilter')?.value || 'all';
   let evs = evaluations;
   if (wVal !== 'all') evs = evs.filter(e => String(e.semaine) === String(wVal));
-  if (clsVal !== 'all') {
-    evs = evs.filter(e => !e.classe_id || String(e.classe_id) === String(clsVal));
-  } else if (lvlVal !== 'all') {
-    const cids = classes.filter(c => c.niveau === lvlVal).map(c => String(c.id));
-    evs = evs.filter(e => !e.classe_id || cids.includes(String(e.classe_id)));
-  }
+  if (clsVal !== 'all') evs = evs.filter(e => !e.classe_id || String(e.classe_id) === String(clsVal));
+  else if (lvlVal !== 'all') { const cids = classes.filter(c => c.niveau === lvlVal).map(c => String(c.id)); evs = evs.filter(e => !e.classe_id || cids.includes(String(e.classe_id))); }
   const curEval = $('dashEvalFilter')?.value || 'all';
   if ($('dashEvalFilter')) {
-    $('dashEvalFilter').innerHTML = '<option value="all">— Tous contrôles —</option>' +
-      evs.map(e => `<option value="${e.id}">S${e.semaine} · ${esc(e.titre)} (/${e.bareme})</option>`).join('');
+    $('dashEvalFilter').innerHTML = '<option value="all">— Tous contrôles —</option>' + evs.map(e => `<option value="${e.id}">S${e.semaine} · ${esc(e.titre)} (/${e.bareme})</option>`).join('');
     $('dashEvalFilter').value = [...$('dashEvalFilter').options].some(o => o.value === curEval) ? curEval : 'all';
   }
 }
@@ -1248,10 +1274,7 @@ function populateStudentScopeFilters(){
     ...behaviors.map(b => Number(b.semaine)).filter(Boolean)
   ]);
   const weeks = [...weekSet].sort((a,b) => a - b);
-  if ($('studentWeekFilter')) {
-    $('studentWeekFilter').innerHTML = '<option value="all">— Toutes semaines —</option>' +
-      weeks.map(w => `<option value="${w}">Semaine ${w}</option>`).join('');
-  }
+  if ($('studentWeekFilter')) $('studentWeekFilter').innerHTML = '<option value="all">— Toutes semaines —</option>' + weeks.map(w => `<option value="${w}">Semaine ${w}</option>`).join('');
   updateStudentEvalDropdown();
 }
 
@@ -1261,33 +1284,23 @@ function updateStudentEvalDropdown(){
   if (wVal !== 'all') evs = evs.filter(e => String(e.semaine) === String(wVal));
   const curEval = $('studentEvalFilter')?.value || 'all';
   if ($('studentEvalFilter')) {
-    $('studentEvalFilter').innerHTML = '<option value="all">— Tous contrôles —</option>' +
-      evs.map(e => `<option value="${e.id}">S${e.semaine} · ${esc(e.titre)} (/${e.bareme})</option>`).join('');
+    $('studentEvalFilter').innerHTML = '<option value="all">— Tous contrôles —</option>' + evs.map(e => `<option value="${e.id}">S${e.semaine} · ${esc(e.titre)} (/${e.bareme})</option>`).join('');
     $('studentEvalFilter').value = [...$('studentEvalFilter').options].some(o => o.value === curEval) ? curEval : 'all';
   }
 }
 
 function getFiltered(filterLevel, filterClass){
-  const level=$(filterLevel)?.value||'all';
-  const cls=$(filterClass)?.value||'all';
+  const level=$(filterLevel)?.value||'all', cls=$(filterClass)?.value||'all';
   if (cls!=='all') return students.filter(s=>s.classe_id===cls);
-  if (level!=='all'){
-    const ids=classes.filter(c=>c.niveau===level).map(c=>c.id);
-    return students.filter(s=>ids.includes(s.classe_id));
-  }
+  if (level!=='all'){ const ids=classes.filter(c=>c.niveau===level).map(c=>c.id); return students.filter(s=>ids.includes(s.classe_id)); }
   return students;
 }
 
 function getFilteredBehav(){
-  const level=$('behavLevelFilter')?.value||'all';
-  const cls=$('behavClassFilter')?.value||'all';
-  const wk=$('behavWeekFilter')?.value||'all';
+  const level=$('behavLevelFilter')?.value||'all', cls=$('behavClassFilter')?.value||'all', wk=$('behavWeekFilter')?.value||'all';
   let res = behaviors;
   if (cls!=='all') res = res.filter(b=>b.classe_id===cls);
-  else if (level!=='all'){
-    const ids=classes.filter(c=>c.niveau===level).map(c=>c.id);
-    res = res.filter(b=>ids.includes(b.classe_id));
-  }
+  else if (level!=='all'){ const ids=classes.filter(c=>c.niveau===level).map(c=>c.id); res = res.filter(b=>ids.includes(b.classe_id)); }
   if (wk!=='all') res = res.filter(b=>String(b.semaine)===String(wk));
   return res;
 }
@@ -1296,19 +1309,13 @@ function onDashFilterChange(){ if($('dashClassFilter').value!=='all') $('dashLev
 function onDashWeekChange(){ updateDashEvalDropdown(); renderDashboard(); }
 function onDashEvalChange(){
   const eid = $('dashEvalFilter')?.value || 'all';
-  if (eid !== 'all') {
-    const ev = evaluations.find(e => String(e.id) === String(eid));
-    if (ev && $('dashWeekFilter')) $('dashWeekFilter').value = String(ev.semaine);
-  }
+  if (eid !== 'all') { const ev = evaluations.find(e => String(e.id) === String(eid)); if (ev && $('dashWeekFilter')) $('dashWeekFilter').value = String(ev.semaine); }
   renderDashboard();
 }
 function onStudentWeekChange(){ updateStudentEvalDropdown(); renderStudentDash(); }
 function onStudentEvalChange(){
   const eid = $('studentEvalFilter')?.value || 'all';
-  if (eid !== 'all') {
-    const ev = evaluations.find(e => String(e.id) === String(eid));
-    if (ev && $('studentWeekFilter')) $('studentWeekFilter').value = String(ev.semaine);
-  }
+  if (eid !== 'all') { const ev = evaluations.find(e => String(e.id) === String(eid)); if (ev && $('studentWeekFilter')) $('studentWeekFilter').value = String(ev.semaine); }
   renderStudentDash();
 }
 function onBehavFilterChange(){ if($('behavClassFilter').value!=='all') $('behavLevelFilter').value='all'; renderBehavior(); }
@@ -1325,86 +1332,40 @@ function toggleSortMode(){ chartSortMode = chartSortMode==='name'?'note':'name';
 
 /* SUSPENSE 5S */
 function startSuspenseCountdown(isStudent, durationMs){
-  const banner = $(isStudent ? 'studentSuspenseBanner' : 'staffSuspenseBanner');
-  const bar = $(isStudent ? 'studentSuspenseBar' : 'staffSuspenseBar');
-  const timerEl = $(isStudent ? 'studentSuspenseTimer' : 'staffSuspenseTimer');
-  const key = isStudent ? 'student' : 'staff';
+  const banner = $(isStudent ? 'studentSuspenseBanner' : 'staffSuspenseBanner'), bar = $(isStudent ? 'studentSuspenseBar' : 'staffSuspenseBar'), timerEl = $(isStudent ? 'studentSuspenseTimer' : 'staffSuspenseTimer'), key = isStudent ? 'student' : 'staff';
   if (suspenseTimers[key]) { clearInterval(suspenseTimers[key]); delete suspenseTimers[key]; }
   if (!banner || !bar || !timerEl) return;
-  banner.classList.add('show');
-  bar.style.width = '0%';
-  const start = performance.now();
-  const total = Math.max(500, durationMs || SUSPENSE_BASE_MS);
+  banner.classList.add('show'); bar.style.width = '0%';
+  const start = performance.now(), total = Math.max(500, durationMs || SUSPENSE_BASE_MS);
   suspenseTimers[key] = setInterval(() => {
-    const elapsed = performance.now() - start;
-    const pct = Math.min(100, (elapsed / total) * 100);
-    const rem = Math.max(0, (total - elapsed) / 1000);
-    bar.style.width = pct.toFixed(1) + '%';
-    timerEl.textContent = rem > 0 ? rem.toFixed(1) + 's' : '🎉 Révélé !';
+    const elapsed = performance.now() - start, pct = Math.min(100, (elapsed / total) * 100), rem = Math.max(0, (total - elapsed) / 1000);
+    bar.style.width = pct.toFixed(1) + '%'; timerEl.textContent = rem > 0 ? rem.toFixed(1) + 's' : '🎉 Révélé !';
     if (elapsed >= total) { clearInterval(suspenseTimers[key]); delete suspenseTimers[key]; }
   }, 60);
 }
-
 function stopSuspenseCountdown(isStudent){
   const key = isStudent ? 'student' : 'staff';
   if (suspenseTimers[key]) { clearInterval(suspenseTimers[key]); delete suspenseTimers[key]; }
   const banner = $(isStudent ? 'studentSuspenseBanner' : 'staffSuspenseBanner');
   if (banner) banner.classList.remove('show');
 }
-
 function toggleSuspenseMode(){
-  suspenseMode = !suspenseMode;
-  $('btnSuspense').classList.toggle('active', suspenseMode);
-  $('btnRerollSuspense').classList.toggle('show', suspenseMode);
-  $('suspenseLabel').textContent = suspenseMode ? 'Suspense ON (5s)' : 'Suspense 5s';
-  if (suspenseMode) {
-    suspenseOrderStaff = ultraRandomShuffle(students.map(s => String(s.id)));
-    syncAnimUI('mainChart', SUSPENSE_BASE_MS);
-    toast('🎲 Suspense activé — 5 secondes !');
-  } else {
-    suspenseOrderStaff = [];
-    stopSuspenseCountdown(false);
-    toast('Suspense désactivé');
-  }
+  suspenseMode = !suspenseMode; $('btnSuspense').classList.toggle('active', suspenseMode); $('btnRerollSuspense').classList.toggle('show', suspenseMode); $('suspenseLabel').textContent = suspenseMode ? 'Suspense ON (5s)' : 'Suspense 5s';
+  if (suspenseMode) { suspenseOrderStaff = ultraRandomShuffle(students.map(s => String(s.id))); syncAnimUI('mainChart', SUSPENSE_BASE_MS); toast('🎲 Suspense activé — 5s !'); }
+  else { suspenseOrderStaff = []; stopSuspenseCountdown(false); toast('Suspense désactivé'); }
   replayChartAnimation('mainChart');
 }
-
 function toggleStudentSuspense(){
-  studentSuspenseMode = !studentSuspenseMode;
-  $('btnStudentSuspense').classList.toggle('active', studentSuspenseMode);
-  $('btnRerollStudentSuspense').classList.toggle('show', studentSuspenseMode);
-  $('studentSuspenseLabel').textContent = studentSuspenseMode ? 'Suspense ON (5s)' : 'Suspense 5s';
-  if (studentSuspenseMode) {
-    suspenseOrderStudent = ultraRandomShuffle(students.map(s => String(s.id)));
-    syncAnimUI('studentRankChart', SUSPENSE_BASE_MS);
-    toast('🎲 Suspense activé — 5 secondes !');
-  } else {
-    suspenseOrderStudent = [];
-    stopSuspenseCountdown(true);
-    toast('Suspense désactivé');
-  }
+  studentSuspenseMode = !studentSuspenseMode; $('btnStudentSuspense').classList.toggle('active', studentSuspenseMode); $('btnRerollStudentSuspense').classList.toggle('show', studentSuspenseMode); $('studentSuspenseLabel').textContent = studentSuspenseMode ? 'Suspense ON (5s)' : 'Suspense 5s';
+  if (studentSuspenseMode) { suspenseOrderStudent = ultraRandomShuffle(students.map(s => String(s.id))); syncAnimUI('studentRankChart', SUSPENSE_BASE_MS); toast('🎲 Suspense activé — 5s !'); }
+  else { suspenseOrderStudent = []; stopSuspenseCountdown(true); toast('Suspense désactivé'); }
   replayChartAnimation('studentRankChart');
 }
-
 function rerollSuspense(isStudent){
-  if (isStudent) {
-    studentSuspenseMode = true;
-    $('btnStudentSuspense').classList.add('active');
-    $('btnRerollStudentSuspense').classList.add('show');
-    suspenseOrderStudent = ultraRandomShuffle(students.map(s => String(s.id)));
-    if ((animDurations.studentRankChart || 0) < 1000) syncAnimUI('studentRankChart', SUSPENSE_BASE_MS);
-    replayChartAnimation('studentRankChart');
-  } else {
-    suspenseMode = true;
-    $('btnSuspense').classList.add('active');
-    $('btnRerollSuspense').classList.add('show');
-    suspenseOrderStaff = ultraRandomShuffle(students.map(s => String(s.id)));
-    if ((animDurations.mainChart || 0) < 1000) syncAnimUI('mainChart', SUSPENSE_BASE_MS);
-    replayChartAnimation('mainChart');
-  }
-  toast('🎲 Nouveau tirage aléatoire (5s) !');
+  if (isStudent) { studentSuspenseMode = true; $('btnStudentSuspense').classList.add('active'); $('btnRerollStudentSuspense').classList.add('show'); suspenseOrderStudent = ultraRandomShuffle(students.map(s => String(s.id))); if ((animDurations.studentRankChart || 0) < 1000) syncAnimUI('studentRankChart', SUSPENSE_BASE_MS); replayChartAnimation('studentRankChart'); }
+  else { suspenseMode = true; $('btnSuspense').classList.add('active'); $('btnRerollSuspense').classList.add('show'); suspenseOrderStaff = ultraRandomShuffle(students.map(s => String(s.id))); if ((animDurations.mainChart || 0) < 1000) syncAnimUI('mainChart', SUSPENSE_BASE_MS); replayChartAnimation('mainChart'); }
+  toast('🎲 Nouveau tirage (5s) !');
 }
-
 window.toggleSuspenseMode = toggleSuspenseMode; window.toggleStudentSuspense = toggleStudentSuspense; window.rerollSuspense = rerollSuspense;
 window.toggleStudentAvgLine = toggleStudentAvgLine; window.toggleStudentPassLine = toggleStudentPassLine;
 window.toggleChartOrientation = toggleChartOrientation; window.toggleBehaviorOrientation = toggleBehaviorOrientation;
@@ -1428,29 +1389,18 @@ function toggleInspector(){
 }
 window.toggleInspector = toggleInspector;
 
-/* SYNCHRONISATION ANIMATIONS */
+/* ANIMATION CONTROLS */
 function getCanvasIdForControl(chartId){
-  const map = {
-    mainChart: 'chartMain', chartDist: 'chartDist', chartProg: 'chartProg', chartClassCompare: 'chartClassCompare',
-    chartPie: 'chartPie', chartBoxPlot: 'chartBoxPlot', chartSeverity: 'chartSeverity', behaviorChart: 'behaviorChart',
-    studentRankChart: 'chartStudentRank', studentProgChart: 'chartStudentProg', studentEvalChart: 'chartStudentEval', studentBehaviorChart: 'chartStudentBehavior'
-  };
+  const map = { mainChart: 'chartMain', chartDist: 'chartDist', chartProg: 'chartProg', chartClassCompare: 'chartClassCompare', chartPie: 'chartPie', chartBoxPlot: 'chartBoxPlot', chartSeverity: 'chartSeverity', behaviorChart: 'behaviorChart', studentRankChart: 'chartStudentRank', studentProgChart: 'chartStudentProg', studentEvalChart: 'chartStudentEval', studentBehaviorChart: 'chartStudentBehavior' };
   return map[chartId] || chartId;
 }
-
 function syncAnimUI(chartId, durationMs){
   const v = Math.max(0, Math.min(MAX_ANIM, Math.round(Number(durationMs) || 0)));
   animDurations[chartId] = v;
-  const input = $('anim-' + chartId);
-  if (input) input.value = v;
-  const sel = $('slow-' + chartId);
-  if (sel) {
-    const ratio = String(Math.round(v / 1000));
-    sel.value = [...sel.options].some(o => o.value === ratio) ? ratio : 'custom';
-  }
+  const input = $('anim-' + chartId); if (input) input.value = v;
+  const sel = $('slow-' + chartId); if (sel) { const ratio = String(Math.round(v / 1000)); sel.value = [...sel.options].some(o => o.value === ratio) ? ratio : 'custom'; }
   saveAnimPrefs();
 }
-
 function reRenderForChart(chartId){
   if (chartId === 'mainChart') renderMainChart();
   else if (chartId === 'behaviorChart') renderBehavior();
@@ -1458,89 +1408,31 @@ function reRenderForChart(chartId){
   else if (['studentProgChart','studentEvalChart','studentBehaviorChart'].includes(chartId) && currentUser?.role === 'student') renderStudentDash();
   else if (currentUser?.role === 'staff') renderDashboard();
 }
-
 function replayChartAnimation(chartId){
-  const input = $('anim-' + chartId);
-  if (input) syncAnimUI(chartId, parseInt(input.value, 10) || 0);
+  const input = $('anim-' + chartId); if (input) syncAnimUI(chartId, parseInt(input.value, 10) || 0);
   const canvasId = getCanvasIdForControl(chartId);
   if (charts[canvasId]) { try { charts[canvasId].destroy(); } catch(_) {} delete charts[canvasId]; }
   reRenderForChart(chartId);
 }
-window.replayChartAnimation = replayChartAnimation;
-
-function adjustAnim(chartId, delta){
-  const input = $('anim-' + chartId);
-  const cur = input ? (parseInt(input.value, 10) || 0) : (animDurations[chartId] || 1000);
-  syncAnimUI(chartId, cur + delta);
-  replayChartAnimation(chartId);
-}
-window.adjustAnim = adjustAnim;
-
-function scaleAnim(chartId, factor){
-  const input = $('anim-' + chartId);
-  const cur = input ? (parseInt(input.value, 10) || 800) : (animDurations[chartId] || 800);
-  const next = Math.min(MAX_ANIM, Math.max(200, Math.round((cur > 0 ? cur : 800) * factor)));
-  syncAnimUI(chartId, next);
-  replayChartAnimation(chartId);
-  toast(`🐢 ×${factor} → ${next} ms`);
-}
-window.scaleAnim = scaleAnim;
-
-function applySlowMultiplier(chartId, mult){
-  if (mult === 'custom') return;
-  const m = Math.max(0.2, Math.min(30, parseFloat(mult) || 1));
-  const next = Math.min(MAX_ANIM, Math.round(1000 * m));
-  syncAnimUI(chartId, next);
-  replayChartAnimation(chartId);
-  toast(`🐢 ${m}× → ${next} ms`);
-}
-window.applySlowMultiplier = applySlowMultiplier;
-
-function applyAnim(chartId){
-  const input = $('anim-' + chartId);
-  if (!input) return;
-  const next = Math.max(0, Math.min(MAX_ANIM, parseInt(input.value, 10) || 0));
-  syncAnimUI(chartId, next);
-  replayChartAnimation(chartId);
-  toast(`⏱️ ${next} ms`);
-}
-window.applyAnim = applyAnim;
-
+function adjustAnim(chartId, delta){ const input = $('anim-' + chartId); const cur = input ? (parseInt(input.value, 10) || 0) : (animDurations[chartId] || 1000); syncAnimUI(chartId, cur + delta); replayChartAnimation(chartId); }
+function scaleAnim(chartId, factor){ const input = $('anim-' + chartId); const cur = input ? (parseInt(input.value, 10) || 800) : (animDurations[chartId] || 800); const next = Math.min(MAX_ANIM, Math.max(200, Math.round((cur > 0 ? cur : 800) * factor))); syncAnimUI(chartId, next); replayChartAnimation(chartId); toast(`🐢 ×${factor} → ${next} ms`); }
+function applySlowMultiplier(chartId, mult){ if (mult === 'custom') return; const m = Math.max(0.2, Math.min(30, parseFloat(mult) || 1)); const next = Math.min(MAX_ANIM, Math.round(1000 * m)); syncAnimUI(chartId, next); replayChartAnimation(chartId); toast(`🐢 ${m}× → ${next} ms`); }
+function applyAnim(chartId){ const input = $('anim-' + chartId); if (!input) return; const next = Math.max(0, Math.min(MAX_ANIM, parseInt(input.value, 10) || 0)); syncAnimUI(chartId, next); replayChartAnimation(chartId); toast(`⏱️ ${next} ms`); }
 function syncAllAnimationsPrompt(){
   const ref = animDurations.mainChart || SUSPENSE_BASE_MS;
   const val = prompt('⏱️ Durée d\'animation globale (ms, ex: 5000 = 5s) :', String(ref));
   if (val === null) return;
   const ms = Math.max(0, Math.min(MAX_ANIM, parseInt(val, 10) || 0));
   Object.keys(animDurations).forEach(k => syncAnimUI(k, ms));
-  if (currentUser?.role === 'student') renderStudentDash();
-  else { renderDashboard(); renderBehavior(); }
+  if (currentUser?.role === 'student') renderStudentDash(); else { renderDashboard(); renderBehavior(); }
   toast(`🔄 Synchronisé à ${ms} ms`);
 }
-window.syncAllAnimationsPrompt = syncAllAnimationsPrompt;
+window.replayChartAnimation = replayChartAnimation; window.adjustAnim = adjustAnim; window.scaleAnim = scaleAnim; window.applySlowMultiplier = applySlowMultiplier; window.applyAnim = applyAnim; window.syncAllAnimationsPrompt = syncAllAnimationsPrompt;
 
 function initAnimControls(){
   document.querySelectorAll('.anim-control[id^="ctrl-"]').forEach(el => {
-    const chartId = el.id.replace('ctrl-', '');
-    const curVal = animDurations[chartId] ?? 1000;
-    el.innerHTML = `
-      <label>Anim</label>
-      <button class="anim-btn slow-step" onclick="adjustAnim('${chartId}', -50)">−50</button>
-      <button class="anim-btn" onclick="adjustAnim('${chartId}', -500)">−</button>
-      <input type="number" class="anim-input" id="anim-${chartId}" value="${curVal}" min="0" max="${MAX_ANIM}" step="50" onchange="applyAnim('${chartId}')" onkeydown="if(event.key==='Enter')applyAnim('${chartId}')" />
-      <button class="anim-btn" onclick="adjustAnim('${chartId}', 500)">+</button>
-      <button class="anim-btn slow-step" onclick="adjustAnim('${chartId}', 50)">+50</button>
-      <button class="anim-btn triple" onclick="scaleAnim('${chartId}', 3)">×3</button>
-      <button class="anim-btn tenx" onclick="scaleAnim('${chartId}', 10)">×10</button>
-      <select class="anim-slow-sel" id="slow-${chartId}" onchange="applySlowMultiplier('${chartId}', this.value)">
-        <option value="1">1×</option>
-        <option value="2">2×</option>
-        <option value="5">5× (5s)</option>
-        <option value="10">10×</option>
-        <option value="custom" hidden>Perso</option>
-      </select>
-      <button class="anim-btn replay" onclick="replayChartAnimation('${chartId}')"><i class="fas fa-play" style="font-size:8.5px"></i></button>
-      <span class="anim-unit">ms</span>
-    `;
+    const chartId = el.id.replace('ctrl-', ''), curVal = animDurations[chartId] ?? 1000;
+    el.innerHTML = `<label>Anim</label><button class="anim-btn slow-step" onclick="adjustAnim('${chartId}', -50)">−50</button><button class="anim-btn" onclick="adjustAnim('${chartId}', -500)">−</button><input type="number" class="anim-input" id="anim-${chartId}" value="${curVal}" min="0" max="${MAX_ANIM}" step="50" onchange="applyAnim('${chartId}')" onkeydown="if(event.key==='Enter')applyAnim('${chartId}')" /><button class="anim-btn" onclick="adjustAnim('${chartId}', 500)">+</button><button class="anim-btn slow-step" onclick="adjustAnim('${chartId}', 50)">+50</button><button class="anim-btn triple" onclick="scaleAnim('${chartId}', 3)">×3</button><button class="anim-btn tenx" onclick="scaleAnim('${chartId}', 10)">×10</button><select class="anim-slow-sel" id="slow-${chartId}" onchange="applySlowMultiplier('${chartId}', this.value)"><option value="1">1×</option><option value="2">2×</option><option value="5">5× (5s)</option><option value="10">10×</option><option value="custom" hidden>Perso</option></select><button class="anim-btn replay" onclick="replayChartAnimation('${chartId}')"><i class="fas fa-play" style="font-size:8.5px"></i></button><span class="anim-unit">ms</span>`;
     syncAnimUI(chartId, curVal);
   });
 }
@@ -1562,20 +1454,14 @@ function switchTab(btn){
 }
 window.switchTab = switchTab;
 
-async function loadCourseMaterials(){
-  const r = await sb.from('course_materials').select('*').order('created_at',{ascending:false});
-  if (!r.error) courseMaterials = r.data || [];
-}
+async function loadCourseMaterials(){ const r = await sb.from('course_materials').select('*').order('created_at',{ascending:false}); if (!r.error) courseMaterials = r.data || []; }
 
 async function loadStaffData(){
   try {
     const [c,s,e,g,st,o,bh] = await Promise.all([
-      sb.from('classes').select('*').order('niveau').order('nom'),
-      sb.from('students').select('*').order('nom'),
-      sb.from('evaluations').select('*').order('semaine'),
-      sb.from('grades').select('*'),
-      sb.from('staff').select('*'),
-      sb.from('observations').select('*'),
+      sb.from('classes').select('*').order('niveau').order('nom'), sb.from('students').select('*').order('nom'),
+      sb.from('evaluations').select('*').order('semaine'), sb.from('grades').select('*'),
+      sb.from('staff').select('*'), sb.from('observations').select('*'),
       sb.from('behavior_records').select('*, students!inner(nom,prenom,classe_id)')
     ]);
     classes = c.data || []; students = s.data || []; evaluations = e.data || [];
@@ -1587,8 +1473,7 @@ async function loadStaffData(){
 
 async function loadStudentData(){
   try {
-    const cid = currentUser.data.classe_id;
-    const sid = currentUser.id;
+    const cid = currentUser.data.classe_id, sid = currentUser.id;
     const [c,s,e,g,bh,obs] = await Promise.all([
       sb.from('classes').select('*'),
       cid ? sb.from('students').select('*').eq('classe_id',cid) : Promise.resolve({data:[currentUser.data]}),
@@ -1597,12 +1482,9 @@ async function loadStudentData(){
       sb.from('behavior_records').select('*').eq('student_id', sid).order('semaine'),
       sb.from('observations').select('*').eq('student_id', sid).order('created_at', { ascending: false })
     ]);
-    classes = c.data || [];
-    students = (s.data && s.data.length) ? s.data : [currentUser.data];
-    evaluations = e.data || [];
-    grades = (g.data||[]).filter(x=>students.some(st=>st.id===x.student_id));
-    behaviors = bh.data || [];
-    observations = obs.data || [];
+    classes = c.data || []; students = (s.data && s.data.length) ? s.data : [currentUser.data];
+    evaluations = e.data || []; grades = (g.data||[]).filter(x=>students.some(st=>st.id===x.student_id));
+    behaviors = bh.data || []; observations = obs.data || [];
     await loadCourseMaterials();
   } catch(err) { console.error(err); }
 }
@@ -1621,12 +1503,7 @@ function studentMeanScoped(sid, weekVal = 'all', evalVal = 'all'){
   const gs = grades.filter(g => String(g.student_id) === String(sid) && scopedIds.has(String(g.evaluation_id)) && !g.absent && g.score != null);
   if (!gs.length) return null;
   let tot = 0, coef = 0;
-  gs.forEach(g => {
-    const ev = scopedEvs.find(e => String(e.id) === String(g.evaluation_id));
-    if (!ev) return;
-    tot += (Number(g.score) / Number(ev.bareme)) * 20 * Number(ev.coefficient || 1);
-    coef += Number(ev.coefficient || 1);
-  });
+  gs.forEach(g => { const ev = scopedEvs.find(e => String(e.id) === String(g.evaluation_id)); if (!ev) return; tot += (Number(g.score) / Number(ev.bareme)) * 20 * Number(ev.coefficient || 1); coef += Number(ev.coefficient || 1); });
   return coef ? tot / coef : null;
 }
 
@@ -1642,10 +1519,18 @@ function scoreAtEval(sid,eid){
   return ev ? (Number(g.score)/Number(ev.bareme))*20 : null;
 }
 function classMeanAtEval(eid){
-  const sc = grades.filter(g=>String(g.evaluation_id)===String(eid) && !g.absent && g.score!=null)
-    .map(g=>{ const ev=evaluations.find(e=>String(e.id)===String(eid)); return ev?(Number(g.score)/Number(ev.bareme))*20:null; })
-    .filter(x=>x!=null);
+  const sc = grades.filter(g=>String(g.evaluation_id)===String(eid) && !g.absent && g.score!=null).map(g=>{ const ev=evaluations.find(e=>String(e.id)===String(eid)); return ev?(Number(g.score)/Number(ev.bareme))*20:null; }).filter(x=>x!=null);
   return sc.length ? mean(sc) : null;
+}
+
+/* Estimation réaliste de durée de contrôle (ex: 18 min / 30 min) déterministe par élève & contrôle */
+function getEvalDurationInfo(studentId, ev){
+  const totalMin = ev.duration_minutes || ev.duree_minutes || 30;
+  const seed = (String(studentId).split('').reduce((a,c)=>a+c.charCodeAt(0),0) + Number(ev.semaine||1)*7 + String(ev.id).length*3) % 11;
+  const ratio = 0.55 + (seed / 10) * 0.42; // entre 55% et 97% de la durée prévue
+  const doneMin = Math.max(5, Math.min(totalMin, Math.round(totalMin * ratio)));
+  const avgMin = Math.round(totalMin * 0.78);
+  return { doneMin, totalMin, avgMin };
 }
 
 function getCurrentDashScopeLabel(){
@@ -1659,50 +1544,28 @@ function getCurrentStudentScopeLabel(){
   return w !== 'all' ? `Semaine ${w}` : 'Toutes semaines';
 }
 
-function toScore(v){
-  if (v === true) return 20;
-  if (v === false) return 1;
-  const n = Number(v);
-  return isNaN(n) ? 10 : Math.max(1, Math.min(20, n));
-}
+function toScore(v){ if (v === true) return 20; if (v === false) return 1; const n = Number(v); return isNaN(n) ? 10 : Math.max(1, Math.min(20, n)); }
 function scoreClass(n){ return n<=5?'s0':n<=10?'s1':n<=15?'s2':'s3'; }
 
 function drawChart(id, type, data, opts={}){
   if (charts[id]) { try { charts[id].destroy(); } catch(_) {} delete charts[id]; }
-  const canvas = document.getElementById(id);
-  if (!canvas) return;
-  const ctx = canvas.getContext('2d');
-  const isDark = document.body.classList.contains('dark');
-  const isMobile = window.innerWidth < 640;
-  const tc = isDark?'#a8bdd8':'#4a5f7a';
-  const gc = isDark?'rgba(255,255,255,.08)':'rgba(0,0,0,.05)';
-  const isDoughnut = type === 'doughnut';
-  const isHorizontal = opts.indexAxis === 'y';
-  const labelCount = data.labels?.length || 0;
-
-  const ctrlKey = getCanvasIdForControl(id);
-  const inputEl = $('anim-' + ctrlKey);
+  const canvas = document.getElementById(id); if (!canvas) return;
+  const ctx = canvas.getContext('2d'), isDark = document.body.classList.contains('dark'), isMobile = window.innerWidth < 640;
+  const tc = isDark?'#a8bdd8':'#4a5f7a', gc = isDark?'rgba(255,255,255,.08)':'rgba(0,0,0,.05)';
+  const isDoughnut = type === 'doughnut', isHorizontal = opts.indexAxis === 'y', labelCount = data.labels?.length || 0;
+  const ctrlKey = getCanvasIdForControl(id), inputEl = $('anim-' + ctrlKey);
   const animDuration = inputEl ? Math.max(0, Math.min(MAX_ANIM, parseInt(inputEl.value, 10) || 0)) : (animDurations[ctrlKey] ?? 1000);
   animDurations[ctrlKey] = animDuration;
-
   const tickFont = isMobile ? 9 : (labelCount > 40 ? 9 : labelCount > 20 ? 10 : 11);
   const rotate = !isHorizontal && labelCount > 6 ? -45 : 0;
-
   const animCfg = animDuration > 0 ? { duration: animDuration, easing: opts.suspenseEasing || 'easeInOutQuart', animateRotate: isDoughnut, animateScale: isDoughnut } : false;
 
   const cfg = {
     type, data,
     options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: animCfg,
+      responsive: true, maintainAspectRatio: false, animation: animCfg,
       animations: animDuration > 0 ? { numbers: { duration: animDuration, easing: opts.suspenseEasing || 'easeInOutQuart' }, colors: { duration: Math.min(animDuration, 1200) } } : false,
-      layout: { padding: isDoughnut ? 8 : {
-        left: 4,
-        right: isHorizontal ? (opts.rightPadding || 12) : 6,
-        top: isHorizontal ? 4 : (opts.topPadding || 6),
-        bottom: isHorizontal ? 4 : 32
-      } },
+      layout: { padding: isDoughnut ? 8 : { left: 4, right: isHorizontal ? (opts.rightPadding || 12) : 6, top: isHorizontal ? 4 : (opts.topPadding || 6), bottom: isHorizontal ? 4 : 32 } },
       plugins: {
         legend: { display: isDoughnut || (data.datasets?.length||0) > 1, position: 'bottom', labels: { color: tc, boxWidth: 10, padding: 6, font: { size: isMobile ? 10 : 11, weight: '600' } } },
         tooltip: { backgroundColor: isDark ? '#1a263d' : '#17233c', titleFont: { size: 11.5, weight: '700' }, bodyFont: { size: 11.5 }, padding: 8 }
@@ -1711,11 +1574,7 @@ function drawChart(id, type, data, opts={}){
   };
   if (opts.plugins) Object.assign(cfg.options.plugins, opts.plugins);
   if (!isDoughnut) {
-    const catCb = function(val) {
-      if (opts.hideCategoryLabels) return '';
-      const lbl = String(this.getLabelForValue(val));
-      return lbl.length > 14 ? lbl.substring(0, 12) + '…' : lbl;
-    };
+    const catCb = function(val) { if (opts.hideCategoryLabels) return ''; const lbl = String(this.getLabelForValue(val)); return lbl.length > 14 ? lbl.substring(0, 12) + '…' : lbl; };
     cfg.options.scales = {
       x: { beginAtZero: true, max: isHorizontal ? opts.yMax : undefined, ticks: { color: tc, font: { size: tickFont, weight: '600' }, maxRotation: isHorizontal ? 0 : 70, minRotation: rotate, autoSkip: false, padding: 4, callback: isHorizontal ? undefined : catCb }, grid: { color: isHorizontal ? gc : 'transparent' } },
       y: { beginAtZero: true, max: isHorizontal ? undefined : opts.yMax, ticks: { color: tc, font: { size: tickFont }, autoSkip: false, callback: isHorizontal ? catCb : undefined }, grid: { color: isHorizontal ? 'transparent' : gc } }
@@ -1733,102 +1592,62 @@ function selectSidebarStudent(sid){ selectedSidebarStudentId = (selectedSidebarS
 window.selectSidebarStudent = selectSidebarStudent;
 
 function renderSidebarStudents(){
-  const filtered = getFiltered('dashLevelFilter','dashClassFilter');
-  const q = ($('sbStudentSearch')?.value||'').toLowerCase();
-  const enriched = filtered.map(s => ({ id: s.id, fullName: displayStudentName(s), m: studentMean(s.id) })).filter(x => x.fullName.toLowerCase().includes(q));
+  const filtered = getFiltered('dashLevelFilter','dashClassFilter'), q = ($('sbStudentSearch')?.value||'').toLowerCase();
+  const enriched = filtered.map(s => ({ id: s.id, nameHtml: getHorizontalNameHtml(s), nameText: displayStudentNameText(s), m: studentMean(s.id) })).filter(x => x.nameText.toLowerCase().includes(q));
   $('sbStudentList').innerHTML = enriched.map(s => {
-    const active = selectedSidebarStudentId===s.id?'active':'';
-    const cls = s.m==null?'info':s.m>=14?'good':s.m>=10?'warn':'bad';
-    return `<div class="sb-item ${active}" onclick="selectSidebarStudent('${s.id}')"><span class="name">${active?'<i class="fas fa-eye" style="color:var(--primary);margin-right:4px"></i>':''}${esc(s.fullName)}</span><span class="score-pill chip ${cls}">${s.m!=null?fmt(s.m):'—'}</span></div>`;
+    const active = selectedSidebarStudentId===s.id?'active':'', cls = s.m==null?'info':s.m>=14?'good':s.m>=10?'warn':'bad';
+    return `<div class="sb-item ${active}" onclick="selectSidebarStudent('${s.id}')"><span class="name">${active?'<i class="fas fa-eye" style="color:var(--primary);margin-right:4px"></i>':''}${s.nameHtml}</span><span class="score-pill chip ${cls}">${s.m!=null?fmt(s.m):'—'}</span></div>`;
   }).join('') || '<div style="text-align:center;color:var(--muted);padding:12px;font-size:12px">Aucun</div>';
 
   const focusEl = $('sbFocusContainer');
   if (!selectedSidebarStudentId) { focusEl.innerHTML=''; return; }
-  const st = students.find(x=>x.id===selectedSidebarStudentId);
-  if (!st) return;
-  const sm = studentMean(st.id), cl = classes.find(c=>c.id===st.classe_id), stLabel = displayStudentName(st);
-  focusEl.innerHTML = `<div class="sb-focus-card"><div class="title"><span>${esc(stLabel)}</span><button class="btn btn-outline btn-sm" onclick="selectSidebarStudent('${st.id}')">Reset</button></div><div style="font-size:10.5px;color:var(--muted);margin-bottom:6px">${esc(cl?.nom||'—')}${!isStudentMasked(st.id) && st.login_code ? ' · Code '+esc(st.login_code) : ''}</div><div style="margin-bottom:6px">Moy (${esc(getCurrentDashScopeLabel())}): <strong style="color:var(--primary)">${sm!=null?fmt(sm)+'/20':'—'}</strong></div><button class="btn btn-primary btn-sm" style="width:100%;justify-content:center" onclick="openStudentDetail('${st.id}')">Dossier <i class="fas fa-arrow-right"></i></button></div>`;
+  const st = students.find(x=>x.id===selectedSidebarStudentId); if (!st) return;
+  const sm = studentMean(st.id), cl = classes.find(c=>c.id===st.classe_id);
+  focusEl.innerHTML = `<div class="sb-focus-card"><div class="title"><span>${getHorizontalNameHtml(st)}</span><button class="btn btn-outline btn-sm" onclick="selectSidebarStudent('${st.id}')">Reset</button></div><div style="font-size:10.5px;color:var(--muted);margin-bottom:6px">${esc(cl?.nom||'—')}${st.login_code ? ' · Code '+esc(st.login_code) : ''}</div><div style="margin-bottom:6px">Moy (${esc(getCurrentDashScopeLabel())}): <strong style="color:var(--primary)">${sm!=null?fmt(sm)+'/20':'—'}</strong></div><button class="btn btn-primary btn-sm" style="width:100%;justify-content:center" onclick="openStudentDetail('${st.id}')">Dossier <i class="fas fa-arrow-right"></i></button></div>`;
 }
 
 function renderDashboard(){
-  const filtered = getFiltered('dashLevelFilter','dashClassFilter');
-  const means = filtered.map(s=>studentMean(s.id)).filter(x=>x!=null);
-  const scopeLabel = getCurrentDashScopeLabel();
+  const filtered = getFiltered('dashLevelFilter','dashClassFilter'), means = filtered.map(s=>studentMean(s.id)).filter(x=>x!=null), scopeLabel = getCurrentDashScopeLabel();
   if ($('dashScopeBadge')) $('dashScopeBadge').textContent = scopeLabel;
   $('dashInfo').textContent = `${filtered.length} élèves · ${means.length} notés · ${scopeLabel}`;
 
   if (!means.length) {
     $('kpis').innerHTML = `<div class="kpi blue"><div class="lbl">Effectif</div><div class="val">${filtered.length}</div></div><div class="kpi orange" style="grid-column:span 2;display:flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--muted)">⚠️ Aucune note (${esc(scopeLabel)})</div>`;
-    $('staffInsights').innerHTML = '';
-    $('top5List').innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px">Pas de notes</div>';
-    $('flop5List').innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px">Pas de notes</div>';
-    renderMainChart();
-    return;
+    $('staffInsights').innerHTML = ''; $('top5List').innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px">Pas de notes</div>'; $('flop5List').innerHTML = '<div style="text-align:center;color:var(--muted);padding:16px">Pas de notes</div>';
+    renderMainChart(); return;
   }
-  const cm = mean(means), med = median(means), std = stdDev(means);
-  const passCount = means.filter(m=>m>=10).length, passRate = Math.round(passCount/means.length*100);
-  const atRisk = means.filter(m=>m<10).length, excellent = means.filter(m=>m>=15).length;
+  const cm = mean(means), med = median(means), std = stdDev(means), passCount = means.filter(m=>m>=10).length, passRate = Math.round(passCount/means.length*100), atRisk = means.filter(m=>m<10).length, excellent = means.filter(m=>m>=15).length;
 
-  $('kpis').innerHTML = `
-    <div class="kpi blue"><div class="lbl">Effectif</div><div class="val">${filtered.length}</div><div class="sub-lbl">${means.length} évalués</div></div>
-    <div class="kpi green"><div class="lbl">Moyenne</div><div class="val">${fmt(cm)}</div><div class="sub-lbl">${esc(scopeLabel)}</div></div>
-    <div class="kpi orange"><div class="lbl">Médiane</div><div class="val">${fmt(med)}</div><div class="sub-lbl">σ ${fmt(std)}</div></div>
-    <div class="kpi purple"><div class="lbl">Réussite</div><div class="val">${passRate}%</div><div class="sub-lbl">${passCount}/${means.length} ≥ 10</div></div>
-    <div class="kpi green"><div class="lbl">Excellence</div><div class="val">${excellent}</div><div class="sub-lbl">Moyenne ≥ 15</div></div>
-    <div class="kpi red"><div class="lbl">À risque</div><div class="val">${atRisk}</div><div class="sub-lbl">Moyenne &lt; 10</div></div>`;
-
-  $('staffInsights').innerHTML = `
-    <div class="insight-item"><i class="fas fa-filter"></i><div><strong>Périmètre : ${esc(scopeLabel)}</strong><span>Moyenne ${fmt(cm)}/20 · Médiane ${fmt(med)}/20 · σ ${fmt(std)}.</span></div></div>
-    <div class="insight-item"><i class="fas fa-award" style="color:var(--success)"></i><div><strong>Excellence</strong><span>${excellent} élève(s) à ≥ 15/20.</span></div></div>
-    <div class="insight-item"><i class="fas fa-bell" style="color:var(--danger)"></i><div><strong>À suivre</strong><span>${atRisk} élève(s) sous 10/20.</span></div></div>`;
+  $('kpis').innerHTML = `<div class="kpi blue"><div class="lbl">Effectif</div><div class="val">${filtered.length}</div><div class="sub-lbl">${means.length} évalués</div></div><div class="kpi green"><div class="lbl">Moyenne</div><div class="val">${fmt(cm)}</div><div class="sub-lbl">${esc(scopeLabel)}</div></div><div class="kpi orange"><div class="lbl">Médiane</div><div class="val">${fmt(med)}</div><div class="sub-lbl">σ ${fmt(std)}</div></div><div class="kpi purple"><div class="lbl">Réussite</div><div class="val">${passRate}%</div><div class="sub-lbl">${passCount}/${means.length} ≥ 10</div></div><div class="kpi green"><div class="lbl">Excellence</div><div class="val">${excellent}</div><div class="sub-lbl">Moyenne ≥ 15</div></div><div class="kpi red"><div class="lbl">À risque</div><div class="val">${atRisk}</div><div class="sub-lbl">Moyenne &lt; 10</div></div>`;
+  $('staffInsights').innerHTML = `<div class="insight-item"><i class="fas fa-filter"></i><div><strong>Périmètre : ${esc(scopeLabel)}</strong><span>Moyenne ${fmt(cm)}/20 · Médiane ${fmt(med)}/20 · σ ${fmt(std)}.</span></div></div><div class="insight-item"><i class="fas fa-award" style="color:var(--success)"></i><div><strong>Excellence</strong><span>${excellent} élève(s) à ≥ 15/20.</span></div></div><div class="insight-item"><i class="fas fa-bell" style="color:var(--danger)"></i><div><strong>À suivre</strong><span>${atRisk} élève(s) sous 10/20.</span></div></div>`;
 
   const ranked = filtered.map(s=>({ s, m:studentMean(s.id) })).filter(x=>x.m!=null).sort((a,b)=>b.m-a.m);
-  $('top5List').innerHTML = ranked.slice(0,5).map((x,i) => `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--bg2);border-radius:10px;border-left:3px solid var(--success);margin-bottom:5px;cursor:pointer" onclick="openStudentDetail('${x.s.id}')"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;font-weight:900;color:var(--success)">#${i+1}</span><div><div style="font-weight:800;font-size:12px">${esc(displayStudentName(x.s))}</div><div style="font-size:10px;color:var(--muted)">${esc(classes.find(c=>c.id===x.s.classe_id)?.nom||'—')}</div></div></div><span style="font-weight:900;color:var(--success);font-size:13px">${fmt(x.m)}/20</span></div>`).join('');
-
+  $('top5List').innerHTML = ranked.slice(0,5).map((x,i) => `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--bg2);border-radius:10px;border-left:3px solid var(--success);margin-bottom:5px;cursor:pointer" onclick="openStudentDetail('${x.s.id}')"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;font-weight:900;color:var(--success)">#${i+1}</span><div><div style="font-size:12px">${getHorizontalNameHtml(x.s)}</div><div style="font-size:10px;color:var(--muted)">${esc(classes.find(c=>c.id===x.s.classe_id)?.nom||'—')}</div></div></div><span style="font-weight:900;color:var(--success);font-size:13px">${fmt(x.m)}/20</span></div>`).join('');
   $('flop5List').innerHTML = [...ranked].reverse().slice(0,5).map(x => {
     const color = x.m>=10?'var(--warn)':'var(--danger)';
-    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--bg2);border-radius:10px;border-left:3px solid ${color};margin-bottom:5px;cursor:pointer" onclick="openStudentDetail('${x.s.id}')"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;font-weight:900;color:${color}">!</span><div><div style="font-weight:800;font-size:12px">${esc(displayStudentName(x.s))}</div><div style="font-size:10px;color:var(--muted)">${esc(classes.find(c=>c.id===x.s.classe_id)?.nom||'—')}</div></div></div><span style="font-weight:900;color:${color};font-size:13px">${fmt(x.m)}/20</span></div>`;
+    return `<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;background:var(--bg2);border-radius:10px;border-left:3px solid ${color};margin-bottom:5px;cursor:pointer" onclick="openStudentDetail('${x.s.id}')"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:14px;font-weight:900;color:${color}">!</span><div><div style="font-size:12px">${getHorizontalNameHtml(x.s)}</div><div style="font-size:10px;color:var(--muted)">${esc(classes.find(c=>c.id===x.s.classe_id)?.nom||'—')}</div></div></div><span style="font-weight:900;color:${color};font-size:13px">${fmt(x.m)}/20</span></div>`;
   }).join('');
 
-  renderSidebarStudents();
-  renderMainChart();
+  renderSidebarStudents(); renderMainChart();
 
-  const buckets = [0,0,0,0,0,0,0,0];
-  means.forEach(m=>buckets[Math.min(7,Math.floor(m/2.5))]++);
+  const buckets = [0,0,0,0,0,0,0,0]; means.forEach(m=>buckets[Math.min(7,Math.floor(m/2.5))]++);
   drawChart('chartDist','bar',{ labels:['0-2.5','2.5-5','5-7.5','7.5-10','10-12.5','12.5-15','15-17.5','17.5-20'], datasets:[{ label:'Nb élèves', data:buckets, backgroundColor:buckets.map((_,i)=>i<4?'#ef4444':'#10b981'), borderRadius:6 }] });
 
-  const weeks = [...new Set(evaluations.map(e=>e.semaine))].sort((a,b)=>a-b);
-  const filteredIds = new Set(filtered.map(s => String(s.id)));
-  const weeklyClass = weeks.map(w => {
-    const sc=[];
-    evaluations.filter(e=>e.semaine===w).forEach(ev => { grades.filter(g=>filteredIds.has(String(g.student_id)) && g.evaluation_id===ev.id && !g.absent && g.score!=null).forEach(g=>sc.push((Number(g.score)/Number(ev.bareme))*20)); });
-    return sc.length?mean(sc):null;
-  });
+  const weeks = [...new Set(evaluations.map(e=>e.semaine))].sort((a,b)=>a-b), filteredIds = new Set(filtered.map(s => String(s.id)));
+  const weeklyClass = weeks.map(w => { const sc=[]; evaluations.filter(e=>e.semaine===w).forEach(ev => { grades.filter(g=>filteredIds.has(String(g.student_id)) && g.evaluation_id===ev.id && !g.absent && g.score!=null).forEach(g=>sc.push((Number(g.score)/Number(ev.bareme))*20)); }); return sc.length?mean(sc):null; });
   const datasets = [{ label:'Moyenne classe', data:weeklyClass, borderColor:'#10b981', backgroundColor:'rgba(16,185,129,.14)', tension:.32, fill:true, pointRadius:3 }];
   if (selectedSidebarStudentId){
     const st = students.find(s=>s.id===selectedSidebarStudentId);
-    if (st){
-      const weeklySt = weeks.map(w => {
-        const sc=[];
-        evaluations.filter(e=>e.semaine===w).forEach(ev => { const g = grades.find(x=>x.student_id===st.id && x.evaluation_id===ev.id); if (g && !g.absent && g.score!=null) sc.push((Number(g.score)/Number(ev.bareme))*20); });
-        return sc.length?mean(sc):null;
-      });
-      datasets.unshift({ label:displayStudentName(st), data:weeklySt, borderColor:'#3b82f6', borderWidth:2.5, tension:.32, fill:false, pointRadius:4, spanGaps:true });
-    }
+    if (st){ const weeklySt = weeks.map(w => { const sc=[]; evaluations.filter(e=>e.semaine===w).forEach(ev => { const g = grades.find(x=>x.student_id===st.id && x.evaluation_id===ev.id); if (g && !g.absent && g.score!=null) sc.push((Number(g.score)/Number(ev.bareme))*20); }); return sc.length?mean(sc):null; }); datasets.unshift({ label:displayStudentNameText(st), data:weeklySt, borderColor:'#3b82f6', borderWidth:2.5, tension:.32, fill:false, pointRadius:4, spanGaps:true }); }
   }
   drawChart('chartProg','line',{ labels:weeks.map(w=>'S'+w), datasets },{ yMax:20 });
   drawChart('chartPie','doughnut',{ labels:['Réussite (10-15)','Échec (<10)','Excellence (≥15)'], datasets:[{ data:[passCount-excellent,atRisk,excellent], backgroundColor:['#10b981','#ef4444','#8b5cf6'], borderWidth:0 }] });
 
   const wVal = $('dashWeekFilter')?.value || 'all', eVal = $('dashEvalFilter')?.value || 'all';
-  const perClass = classes.map(c => {
-    const st = students.filter(s=>s.classe_id===c.id);
-    const mm = st.map(s=>studentMeanScoped(s.id, wVal, eVal)).filter(x=>x!=null);
-    return { name:c.nom, m:mean(mm), n:mm.length };
-  }).filter(x=>x.n>0);
+  const perClass = classes.map(c => { const st = students.filter(s=>s.classe_id===c.id), mm = st.map(s=>studentMeanScoped(s.id, wVal, eVal)).filter(x=>x!=null); return { name:c.nom, m:mean(mm), n:mm.length }; }).filter(x=>x.n>0);
   drawChart('chartClassCompare','bar',{ labels:perClass.map(x=>x.name), datasets:[{ label:'Moyenne', data:perClass.map(x=>Number(x.m.toFixed(2))), backgroundColor:perClass.map(x=>x.m>=10?'#10b981':'#ef4444'), borderRadius:6 }] },{ yMax:20 });
 
-  const sortedMeans = [...means].sort((a,b)=>a-b);
-  const q1 = sortedMeans[Math.floor(sortedMeans.length*0.25)], q3 = sortedMeans[Math.floor(sortedMeans.length*0.75)];
+  const sortedMeans = [...means].sort((a,b)=>a-b), q1 = sortedMeans[Math.floor(sortedMeans.length*0.25)], q3 = sortedMeans[Math.floor(sortedMeans.length*0.75)];
   drawChart('chartBoxPlot','bar',{ labels:['Min','Q1','Méd','Q3','Max'], datasets:[{ label:'Distribution', data:[Number(Math.min(...means).toFixed(2)),Number(q1.toFixed(2)),Number(med.toFixed(2)),Number(q3.toFixed(2)),Number(Math.max(...means).toFixed(2))], backgroundColor:['#ef4444','#f59e0b','#3b82f6','#f59e0b','#10b981'], borderRadius:6 }] },{ yMax:20 });
 
   const sevCount = {good:0,average:0,weak:0,critical:0};
@@ -1838,20 +1657,11 @@ function renderDashboard(){
 window.renderDashboard = renderDashboard;
 
 function renderMainChart(){
-  const filtered = getFiltered('dashLevelFilter','dashClassFilter');
-  const means = filtered.map(s => ({ name: displayStudentName(s), id: String(s.id), m: studentMean(s.id) })).filter(x => x.m != null);
-  if (!means.length){
-    if(charts['chartMain']) { charts['chartMain'].destroy(); delete charts['chartMain']; }
-    $('statAvg').textContent = '—'; $('statMed').textContent = '—'; $('statStd').textContent = '—';
-    return;
-  }
-  const cm = mean(means.map(x=>x.m));
-  $('statAvg').textContent = fmt(cm); $('statMed').textContent = fmt(median(means.map(x=>x.m))); $('statStd').textContent = fmt(stdDev(means.map(x=>x.m)));
-  const perf = $('chartFilterPerf')?.value||'all';
-  let list = means;
-  if (perf==='above') list = list.filter(x=>x.m>=cm);
-  if (perf==='risk') list = list.filter(x=>x.m<10);
-  if (perf==='top') list = list.filter(x=>x.m>=15);
+  const filtered = getFiltered('dashLevelFilter','dashClassFilter'), means = filtered.map(s => ({ name: displayStudentNameText(s), id: String(s.id), m: studentMean(s.id) })).filter(x => x.m != null);
+  if (!means.length){ if(charts['chartMain']) { charts['chartMain'].destroy(); delete charts['chartMain']; } $('statAvg').textContent = '—'; $('statMed').textContent = '—'; $('statStd').textContent = '—'; return; }
+  const cm = mean(means.map(x=>x.m)); $('statAvg').textContent = fmt(cm); $('statMed').textContent = fmt(median(means.map(x=>x.m))); $('statStd').textContent = fmt(stdDev(means.map(x=>x.m)));
+  const perf = $('chartFilterPerf')?.value||'all'; let list = means;
+  if (perf==='above') list = list.filter(x=>x.m>=cm); if (perf==='risk') list = list.filter(x=>x.m<10); if (perf==='top') list = list.filter(x=>x.m>=15);
 
   let sorted;
   if (suspenseMode) {
@@ -1860,25 +1670,18 @@ function renderMainChart(){
     sorted = [...list].sort((a, b) => (orderIdx.get(a.id) ?? 9999) - (orderIdx.get(b.id) ?? 9999));
     if (sorted.length > 2) sorted = ultraRandomShuffle(sorted);
     startSuspenseCountdown(false, Math.max(1000, animDurations.mainChart || SUSPENSE_BASE_MS));
-  } else {
-    sorted = chartSortMode==='note'?[...list].sort((a,b)=>b.m-a.m):[...list].sort((a,b)=>a.name.localeCompare(b.name));
-    stopSuspenseCountdown(false);
-  }
+  } else { sorted = chartSortMode==='note'?[...list].sort((a,b)=>b.m-a.m):[...list].sort((a,b)=>a.name.localeCompare(b.name)); stopSuspenseCountdown(false); }
 
   const isHoriz = chartOrientation === 'horizontal';
   applyMobileChartScrollWidth('wrap-chartMain', sorted.length, isHoriz);
-
   const datasets = [{ label: 'Moyenne /20', data: sorted.map(x => Number(x.m.toFixed(2))), backgroundColor: sorted.map(x => x.m>=cm?'#10b981':x.m>=10?'#3b82f6':'#ef4444'), borderRadius: 6 }];
   if (showAvgLine && cm>0) datasets.push({ label:`Moy (${fmt(cm)})`, data:sorted.map(()=>cm), type:'line', borderColor:'#f59e0b', borderDash:[7,4], borderWidth:2.2, pointRadius:0, fill:false });
   if (showPassLine) datasets.push({ label:'Seuil 10', data:sorted.map(()=>10), type:'line', borderColor:'#ef4444', borderDash:[3,3], borderWidth:2, pointRadius:0, fill:false });
-
   const isDark = document.body.classList.contains('dark');
-  const barLabels = sorted.map(x => `${x.name} — ${fmt(x.m)}`);
   drawChart('chartMain','bar',{ labels:sorted.map(x=>x.name), datasets },{
-    yMax:20, indexAxis: isHoriz?'y':'x',
-    topPadding: isHoriz ? 4 : 115, rightPadding: isHoriz ? 130 : 8, hideCategoryLabels: true,
+    yMax:20, indexAxis: isHoriz?'y':'x', topPadding: isHoriz ? 4 : 115, rightPadding: isHoriz ? 130 : 8, hideCategoryLabels: true,
     suspenseEasing: suspenseMode ? 'easeOutCubic' : 'easeInOutQuart',
-    plugins: { barTopLabels: { enabled: true, labels: barLabels, color: isDark ? '#eef4fa' : '#17233c' } },
+    plugins: { barTopLabels: { enabled: true, labels: sorted.map(x => `${x.name} — ${fmt(x.m)}`), color: isDark ? '#eef4fa' : '#17233c' } },
     onClick: (e, elements) => { if (elements.length > 0) updateHoverInspector(sorted[elements[0].index].id); },
     onHover: (e, elements) => { if (elements.length > 0) updateHoverInspector(sorted[elements[0].index].id); }
   });
@@ -1886,83 +1689,37 @@ function renderMainChart(){
 window.renderMainChart = renderMainChart;
 
 function updateHoverInspector(sid){
-  const s = students.find(x=>String(x.id)===String(sid));
-  if (!s) return;
-  const masked = isStudentMasked(s.id), shownName = displayStudentName(s), my = studentMean(s.id);
+  const s = students.find(x=>String(x.id)===String(sid)); if (!s) return;
+  const shownName = displayStudentNameText(s), my = studentMean(s.id);
   const cm = mean(getFiltered('dashLevelFilter','dashClassFilter').map(x=>studentMean(x.id)).filter(x=>x!=null));
   const ec = my!=null&&cm!=null?my-cm:null;
   const ranked = getFiltered('dashLevelFilter','dashClassFilter').map(x=>({id:x.id,m:studentMean(x.id)})).filter(x=>x.m!=null).sort((a,b)=>b.m-a.m);
   const rank = ranked.findIndex(x=>String(x.id)===String(s.id))+1;
-  const obsS = observations.filter(o=>String(o.student_id)===String(s.id));
-  const beh = behaviors.find(b=>String(b.student_id)===String(s.id));
+  const obsS = observations.filter(o=>String(o.student_id)===String(s.id)), beh = behaviors.find(b=>String(b.student_id)===String(s.id));
   const remarks = [];
-  if (!masked) {
-    if (beh && beh.teacher_note) remarks.push({ type:'behavior', content: beh.teacher_note, name: 'Comportement' });
-    obsS.forEach(o => remarks.push({ type: o.type, content: o.content, name: o.teacher_name||'Enseignant', severity: o.severity }));
-  }
+  if (beh && beh.teacher_note) remarks.push({ type:'behavior', content: beh.teacher_note, name: 'Comportement' });
+  obsS.forEach(o => remarks.push({ type: o.type, content: o.content, name: o.teacher_name||'Enseignant', severity: o.severity }));
   const typeIcons = { behavior:'⚡ Comportement', academic:'📚 Académique', moral:'💛 Moral', participation:'🙋 Participation', warning:'⚠️ Avertissement', praise:'🌟 Encouragement' };
-  const remarksHtml = masked
-    ? '<div class="hi-empty"><i class="fas fa-shuffle" style="font-size:18px;opacity:.6"></i><span>Identité mixée</span></div>'
-    : (remarks.length ? remarks.slice(0,4).map(o => `<div class="hi-remark-card ${o.severity>0?'pos':o.severity<0?'neg':''}"><div class="hi-remark-head"><span>${esc(typeIcons[o.type]||o.type)}</span><span>${esc(o.name)}</span></div><div class="hi-remark-body">${esc(o.content)}</div></div>`).join('') : '<div class="hi-empty"><i class="far fa-comment-dots" style="font-size:18px;opacity:.6"></i><span>Aucune remarque</span></div>');
+  const remarksHtml = remarks.length ? remarks.slice(0,4).map(o => `<div class="hi-remark-card ${o.severity>0?'pos':o.severity<0?'neg':''}"><div class="hi-remark-head"><span>${esc(typeIcons[o.type]||o.type)}</span><span>${esc(o.name)}</span></div><div class="hi-remark-body">${esc(o.content)}</div></div>`).join('') : '<div class="hi-empty"><i class="far fa-comment-dots" style="font-size:18px;opacity:.6"></i><span>Aucune remarque</span></div>';
 
-  $('hoverInspectorContent').innerHTML = `
-    <div>
-      <div class="hi-top">
-        <div class="hi-badge"><span><i class="fas fa-eye"></i> Aperçu</span><span>${masked ? 'Mixé' : remarks.length+' note(s)'}</span></div>
-        <div class="hi-name">${esc(shownName)}</div>
-        <div class="hi-metrics">
-          <div class="hi-metric"><span>Moy</span><strong style="color:var(--primary)">${my!=null?fmt(my):'—'}</strong></div>
-          <div class="hi-metric"><span>Rang</span><strong>${rank||'—'}/${ranked.length}</strong></div>
-          <div class="hi-metric"><span>Écart</span><strong style="color:${ec>=0?'var(--success)':'var(--danger)'}">${ec!=null?(ec>=0?'+':'')+fmt(ec):'—'}</strong></div>
-        </div>
-      </div>
-      <div class="hi-remarks">${remarksHtml}</div>
-    </div>
-    ${!masked ? `<button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="openStudentDetail('${s.id}')"><i class="fas fa-folder-open"></i> Dossier complet</button>` : ''}`;
+  $('hoverInspectorContent').innerHTML = `<div><div class="hi-top"><div class="hi-badge"><span><i class="fas fa-eye"></i> Aperçu</span><span>${remarks.length} note(s)</span></div><div class="hi-name">${esc(shownName)}</div><div class="hi-metrics"><div class="hi-metric"><span>Moy</span><strong style="color:var(--primary)">${my!=null?fmt(my):'—'}</strong></div><div class="hi-metric"><span>Rang</span><strong>${rank||'—'}/${ranked.length}</strong></div><div class="hi-metric"><span>Écart</span><strong style="color:${ec>=0?'var(--success)':'var(--danger)'}">${ec!=null?(ec>=0?'+':'')+fmt(ec):'—'}</strong></div></div></div><div class="hi-remarks">${remarksHtml}</div></div><button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="openStudentDetail('${s.id}')"><i class="fas fa-folder-open"></i> Dossier complet</button>`;
 }
 
 function renderBehavior(){
-  const filtered = getFilteredBehav();
-  $('behavInfo').textContent = `${filtered.length} enregistrement(s)`;
-  if (!filtered.length){
-    $('tbodyBehavior').innerHTML = '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--muted)">Aucune donnée</td></tr>';
-    if (charts['behaviorChart']) { charts['behaviorChart'].destroy(); delete charts['behaviorChart']; }
-    return;
-  }
+  const filtered = getFilteredBehav(); $('behavInfo').textContent = `${filtered.length} enregistrement(s)`;
+  if (!filtered.length){ $('tbodyBehavior').innerHTML = '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--muted)">Aucune donnée</td></tr>'; if (charts['behaviorChart']) { charts['behaviorChart'].destroy(); delete charts['behaviorChart']; } return; }
   $('tbodyBehavior').innerHTML = filtered.map(b => {
-    const stObj = { id: b.student_id, prenom: b.students?.prenom, nom: b.students?.nom };
-    const masked = isStudentMasked(b.student_id), label = displayStudentName(stObj), cl = classes.find(c=>c.id===b.classe_id);
+    const stObj = { id: b.student_id, prenom: b.students?.prenom, nom: b.students?.nom }, cl = classes.find(c=>c.id===b.classe_id);
     const sevCls = b.severity==='good'?'good':b.severity==='average'?'warn':b.severity==='weak'?'bad':'critical';
     const sevLabel = b.severity==='good'?'Bon':b.severity==='average'?'Moyen':b.severity==='weak'?'Faible':b.severity==='critical'?'Critique':'—';
     const prep = toScore(b.prep_done), lesson = toScore(b.lesson_written), att = toScore(b.attention), part = toScore(b.participation);
-    const noteText = masked ? '—' : (b.teacher_note || '—');
-    return `<tr>
-      <td><span class="behavior-sev-dot ${b.severity||''}"></span><strong>${esc(label)}</strong></td>
-      <td><span class="chip info">${esc(cl?.nom||'—')}</span></td>
-      <td>S${b.semaine || 1}</td>
-      <td><span class="score-badge ${scoreClass(prep)}">${prep}</span></td>
-      <td><span class="score-badge ${scoreClass(lesson)}">${lesson}</span></td>
-      <td><span class="score-badge ${scoreClass(att)}">${att}</span></td>
-      <td><span class="score-badge ${scoreClass(part)}">${part}</span></td>
-      <td><strong>${b.weekly_rank||'—'}</strong></td>
-      <td><span class="chip ${sevCls}">${sevLabel}</span></td>
-      <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(noteText)}</td>
-      <td>${!masked ? `<button class="btn btn-warn btn-sm" onclick="openEditBehavior('${b.student_id}')"><i class="fas fa-pencil-alt"></i></button>` : '<span class="chip info">Mixé</span>'}</td>
-    </tr>`;
+    return `<tr><td><span class="behavior-sev-dot ${b.severity||''}"></span>${getHorizontalNameHtml(stObj)}</td><td><span class="chip info">${esc(cl?.nom||'—')}</span></td><td>S${b.semaine || 1}</td><td><span class="score-badge ${scoreClass(prep)}">${prep}</span></td><td><span class="score-badge ${scoreClass(lesson)}">${lesson}</span></td><td><span class="score-badge ${scoreClass(att)}">${att}</span></td><td><span class="score-badge ${scoreClass(part)}">${part}</span></td><td><strong>${b.weekly_rank||'—'}</strong></td><td><span class="chip ${sevCls}">${sevLabel}</span></td><td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(b.teacher_note||'—')}</td><td><button class="btn btn-warn btn-sm" onclick="openEditBehavior('${b.student_id}')"><i class="fas fa-pencil-alt"></i></button></td></tr>`;
   }).join('');
 
   const isHoriz = behaviorOrientation === 'horizontal';
   applyMobileChartScrollWidth('wrap-behaviorChart', filtered.length, isHoriz);
-  const grouped = filtered.map(b => ({ name: displayStudentName({ id: b.student_id, prenom: b.students?.prenom, nom: b.students?.nom }) + ` (S${b.semaine||1})`, prep: toScore(b.prep_done), lesson: toScore(b.lesson_written), att: toScore(b.attention), part: toScore(b.participation) }));
-  drawChart('behaviorChart','bar',{
-    labels: grouped.map(g=>g.name),
-    datasets: [
-      { label:'Préparation', data:grouped.map(g=>g.prep), backgroundColor:'#3b82f6', borderRadius:4 },
-      { label:'Écriture', data:grouped.map(g=>g.lesson), backgroundColor:'#8b5cf6', borderRadius:4 },
-      { label:'Attention', data:grouped.map(g=>g.att), backgroundColor:'#10b981', borderRadius:4 },
-      { label:'Participation', data:grouped.map(g=>g.part), backgroundColor:'#f59e0b', borderRadius:4 }
-    ]
-  },{ indexAxis:isHoriz?'y':'x', yMax:20, yStep:5 });
+  const grouped = filtered.map(b => ({ name: displayStudentNameText({ id: b.student_id, prenom: b.students?.prenom, nom: b.students?.nom }) + ` (S${b.semaine||1})`, prep: toScore(b.prep_done), lesson: toScore(b.lesson_written), att: toScore(b.attention), part: toScore(b.participation) }));
+  drawChart('behaviorChart','bar',{ labels: grouped.map(g=>g.name), datasets: [{ label:'Préparation', data:grouped.map(g=>g.prep), backgroundColor:'#3b82f6', borderRadius:4 },{ label:'Écriture', data:grouped.map(g=>g.lesson), backgroundColor:'#8b5cf6', borderRadius:4 },{ label:'Attention', data:grouped.map(g=>g.att), backgroundColor:'#10b981', borderRadius:4 },{ label:'Participation', data:grouped.map(g=>g.part), backgroundColor:'#f59e0b', borderRadius:4 }] },{ indexAxis:isHoriz?'y':'x', yMax:20, yStep:5 });
 }
 window.renderBehavior = renderBehavior;
 
@@ -1971,66 +1728,48 @@ function renderStudents(){
   let filtered = students;
   if (cls!=='all') filtered = filtered.filter(s=>s.classe_id===cls);
   else if (level!=='all'){ const ids = classes.filter(c=>c.niveau===level).map(c=>c.id); filtered = filtered.filter(s=>ids.includes(s.classe_id)); }
-  if (q) filtered = filtered.filter(s => displayStudentName(s).toLowerCase().includes(q));
+  if (q) filtered = filtered.filter(s => displayStudentNameText(s).toLowerCase().includes(q));
 
   $('tbodyStudents').innerHTML = filtered.map(s => {
-    const masked = isStudentMasked(s.id), parts = getStudentIdentityParts(s), m = studentMeanScoped(s.id, 'all', 'all'), cl = classes.find(c=>c.id===s.classe_id);
-    return `<tr>
-      <td><code>${esc(masked ? '••••••' : (s.login_code || '—'))}</code></td>
-      <td><strong>${esc(parts.nom || '—')}</strong> ${masked ? '<span class="chip info">Mixé</span>' : ''}</td>
-      <td>${esc(parts.prenom || '—')}</td>
-      <td><span class="chip info">${esc(cl?.nom||'—')}</span></td>
-      <td>${esc(cl?.niveau||'—')}</td>
-      <td>${m!=null?`<strong>${fmt(m)}</strong>/20`:'—'}</td>
-      <td style="white-space:nowrap">
-        <button class="btn btn-primary btn-sm" onclick="openStudentDetail('${s.id}')"><i class="fas fa-eye"></i></button>
-        ${!masked ? `<button class="btn btn-warn btn-sm" onclick="openEditStudent('${s.id}')"><i class="fas fa-pencil-alt"></i></button><button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')"><i class="fas fa-trash"></i></button>` : ''}
-      </td>
-    </tr>`;
-  }).join('') || '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted)">Aucun élève</td></tr>';
+    const m = studentMeanScoped(s.id, 'all', 'all'), cl = classes.find(c=>c.id===s.classe_id);
+    return `<tr><td><code>${esc(s.login_code || '—')}</code></td><td>${getHorizontalNameHtml(s)} <span class="chip info">Permuté</span></td><td><span class="chip info">${esc(cl?.nom||'—')}</span></td><td>${esc(cl?.niveau||'—')}</td><td>${m!=null?`<strong>${fmt(m)}</strong>/20`:'—'}</td><td style="white-space:nowrap"><button class="btn btn-primary btn-sm" onclick="openStudentDetail('${s.id}')"><i class="fas fa-eye"></i></button><button class="btn btn-warn btn-sm" onclick="openEditStudent('${s.id}')"><i class="fas fa-pencil-alt"></i></button><button class="btn btn-danger btn-sm" onclick="deleteStudent('${s.id}')"><i class="fas fa-trash"></i></button></td></tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">Aucun élève</td></tr>';
 }
 window.renderStudents = renderStudents;
 
 function openEditStudent(id){
-  if (isStudentMasked(id)) { toast('Noms mixés : modification désactivée', 'err'); return; }
   const s = students.find(x => x.id === id); if (!s) return;
-  $('esId').value = s.id; $('esNom').value = s.nom || ''; $('esPrenom').value = s.prenom || ''; $('esCode').value = s.login_code || '';
+  $('esId').value = s.id; $('esPrenom').value = s.prenom || ''; $('esNom').value = s.nom || ''; $('esCode').value = s.login_code || '';
   $('esTelephone').value = s.telephone || ''; $('esEmail').value = s.email || ''; $('esParentName').value = s.parent_name || '';
   $('esParentPhone').value = s.parent_phone || ''; $('esDateNaissance').value = s.date_naissance || ''; $('esNotes').value = s.notes || '';
   $('esActif').checked = s.actif !== false;
   $('esClasse').innerHTML = '<option value="">— Choisir —</option>' + classes.map(c => `<option value="${c.id}">${esc(c.nom)} (${esc(c.niveau)})</option>`).join('');
-  $('esClasse').value = s.classe_id || '';
-  openModal('modalEditStudent');
+  $('esClasse').value = s.classe_id || ''; openModal('modalEditStudent');
 }
 window.openEditStudent = openEditStudent;
 
 async function saveEditStudent(){
   const id = $('esId').value, nom = $('esNom').value.trim(), prenom = $('esPrenom').value.trim(), code = $('esCode').value.trim();
-  if (!nom || !prenom) { toast('Nom et prénom requis', 'err'); return; }
+  if (!nom || !prenom) { toast('Prénom et nom requis', 'err'); return; }
   if (code && code.length !== 6) { toast('Code 6 chiffres', 'err'); return; }
   const btn = $('btnSaveEditStudent'); btn.disabled = true;
   try {
     const { error } = await sb.from('students').update({ nom, prenom, login_code: code || null, classe_id: $('esClasse').value || null, telephone: $('esTelephone').value.trim() || null, email: $('esEmail').value.trim() || null, parent_name: $('esParentName').value.trim() || null, parent_phone: $('esParentPhone').value.trim() || null, date_naissance: $('esDateNaissance').value || null, notes: $('esNotes').value.trim() || null, actif: $('esActif').checked }).eq('id', id);
     if (error) throw error;
-    toast('✅ Élève modifié'); closeModal('modalEditStudent');
-    await loadStaffData(); if (mixNamesActive) buildRandomMixedIdentities(); renderStudents(); renderDashboard();
-  } catch (err) { toast('Erreur : ' + err.message, 'err'); }
-  finally { btn.disabled = false; }
+    toast('✅ Élève modifié'); closeModal('modalEditStudent'); await loadStaffData(); buildPermutedTestIdentities(); renderStudents(); renderDashboard();
+  } catch (err) { toast('Erreur : ' + err.message, 'err'); } finally { btn.disabled = false; }
 }
 window.saveEditStudent = saveEditStudent;
 
 function setCritValue(id, val){ const v = Math.max(1, Math.min(20, val)); $(id).value = v; $(id + 'Range').value = v; $(id + 'Val').textContent = v; }
 
 function openEditBehavior(studentId){
-  if (isStudentMasked(studentId)) { toast('Noms mixés : modification désactivée', 'err'); return; }
   const s = students.find(x => x.id === studentId); if (!s) return;
   const wk = $('behavWeekFilter')?.value !== 'all' ? Number($('behavWeekFilter').value) : null;
   const existing = behaviors.find(b => b.student_id === studentId && (!wk || Number(b.semaine) === wk)) || behaviors.find(b => b.student_id === studentId);
-  $('ebStudentName').textContent = `${s.prenom} ${s.nom}`; $('ebStudentId').value = studentId; $('ebRecordId').value = existing?.id || ''; $('ebSemaine').value = existing?.semaine || wk || 1;
-  setCritValue('ebPrep', existing ? toScore(existing.prep_done) : 10);
-  setCritValue('ebLesson', existing ? toScore(existing.lesson_written) : 10);
-  setCritValue('ebAttention', existing ? toScore(existing.attention) : 10);
-  setCritValue('ebParticipation', existing ? toScore(existing.participation) : 10);
+  $('ebStudentName').innerHTML = getHorizontalNameHtml(s); $('ebStudentId').value = studentId; $('ebRecordId').value = existing?.id || ''; $('ebSemaine').value = existing?.semaine || wk || 1;
+  setCritValue('ebPrep', existing ? toScore(existing.prep_done) : 10); setCritValue('ebLesson', existing ? toScore(existing.lesson_written) : 10);
+  setCritValue('ebAttention', existing ? toScore(existing.attention) : 10); setCritValue('ebParticipation', existing ? toScore(existing.participation) : 10);
   $('ebRank').value = existing?.weekly_rank || ''; $('ebSeverity').value = existing?.severity || ''; $('ebContacted').checked = existing?.contacted_parent || false;
   $('ebTeacherNote').value = existing?.teacher_note || ''; $('ebParentNote').value = existing?.parent_note || '';
   openModal('modalEditBehavior');
@@ -2044,40 +1783,19 @@ async function saveEditBehavior(){
   try {
     let error;
     if (recordId) ({ error } = await sb.from('behavior_records').update(payload).eq('id', recordId));
-    else {
-      const { data: exist } = await sb.from('behavior_records').select('id').eq('student_id', studentId).eq('semaine', payload.semaine).maybeSingle();
-      if (exist) ({ error } = await sb.from('behavior_records').update(payload).eq('id', exist.id));
-      else ({ error } = await sb.from('behavior_records').insert(payload));
-    }
+    else { const { data: exist } = await sb.from('behavior_records').select('id').eq('student_id', studentId).eq('semaine', payload.semaine).maybeSingle(); if (exist) ({ error } = await sb.from('behavior_records').update(payload).eq('id', exist.id)); else ({ error } = await sb.from('behavior_records').insert(payload)); }
     if (error) throw error;
-    toast('✅ Enregistré'); closeModal('modalEditBehavior');
-    await loadStaffData(); populateStaffScopeFilters(); renderBehavior();
-  } catch (err) { toast('Erreur : ' + err.message, 'err'); }
-  finally { btn.disabled = false; }
+    toast('✅ Enregistré'); closeModal('modalEditBehavior'); await loadStaffData(); populateStaffScopeFilters(); renderBehavior();
+  } catch (err) { toast('Erreur : ' + err.message, 'err'); } finally { btn.disabled = false; }
 }
 window.saveEditBehavior = saveEditBehavior;
 
-function openSelectBehaviorStudent(){
-  $('selBehavStudent').innerHTML = '<option value="">— Choisir —</option>' + students.map(s => `<option value="${s.id}">${esc(displayStudentName(s))} — ${esc(classes.find(c=>c.id===s.classe_id)?.nom||'—')}</option>`).join('');
-  openModal('modalSelectBehaviorStudent');
-}
+function openSelectBehaviorStudent(){ $('selBehavStudent').innerHTML = '<option value="">— Choisir —</option>' + students.map(s => `<option value="${s.id}">${esc(displayStudentNameText(s))} — ${esc(classes.find(c=>c.id===s.classe_id)?.nom||'—')}</option>`).join(''); openModal('modalSelectBehaviorStudent'); }
 window.openSelectBehaviorStudent = openSelectBehaviorStudent;
-
-function confirmSelectBehavior(){
-  const sid = $('selBehavStudent').value;
-  if (!sid) { toast('Choisis un élève', 'err'); return; }
-  closeModal('modalSelectBehaviorStudent');
-  setTimeout(() => openEditBehavior(sid), 180);
-}
+function confirmSelectBehavior(){ const sid = $('selBehavStudent').value; if (!sid) { toast('Choisis un élève', 'err'); return; } closeModal('modalSelectBehaviorStudent'); setTimeout(() => openEditBehavior(sid), 180); }
 window.confirmSelectBehavior = confirmSelectBehavior;
 
-async function deleteStudent(id){
-  if (isStudentMasked(id)) { toast('Noms mixés : suppression désactivée', 'err'); return; }
-  if (!confirm('Supprimer cet élève ?')) return;
-  const { error } = await sb.from('students').delete().eq('id', id);
-  if (error) { toast(error.message, 'err'); return; }
-  toast('Supprimé'); await loadStaffData(); if (mixNamesActive) buildRandomMixedIdentities(); renderStudents(); renderDashboard();
-}
+async function deleteStudent(id){ if (!confirm('Supprimer cet élève ?')) return; const { error } = await sb.from('students').delete().eq('id', id); if (error) { toast(error.message, 'err'); return; } toast('Supprimé'); await loadStaffData(); buildPermutedTestIdentities(); renderStudents(); renderDashboard(); }
 window.deleteStudent = deleteStudent;
 
 function backToDashboard(){
@@ -2091,12 +1809,12 @@ function openStudentDetail(sid){
   const s = students.find(x=>String(x.id)===String(sid)); if (!s) return;
   document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
   $('paneStudentDetail').classList.add('active');
-  const shownName = displayStudentName(s), my = studentMeanScoped(s.id, 'all', 'all');
+  const shownName = displayStudentNameText(s), my = studentMeanScoped(s.id, 'all', 'all');
   const cm = mean(getFiltered('dashLevelFilter','dashClassFilter').map(x=>studentMeanScoped(x.id, 'all', 'all')).filter(x=>x!=null));
   const ec = my!=null&&cm!=null?my-cm:null;
   const ranked = students.map(x=>({id:x.id,m:studentMeanScoped(x.id, 'all', 'all')})).filter(x=>x.m!=null).sort((a,b)=>b.m-a.m);
   const rank = ranked.findIndex(x=>String(x.id)===String(s.id))+1;
-  $('detailName').textContent = shownName;
+  $('detailName').innerHTML = getHorizontalNameHtml(s);
   $('detailSub').textContent = `Rang ${rank||'—'}/${ranked.length} · Moyenne ${my!=null?fmt(my):'—'}/20`;
   $('detailKpis').innerHTML = `<div class="kpi blue"><div class="lbl">Moyenne</div><div class="val">${my!=null?fmt(my):'—'}</div></div><div class="kpi green"><div class="lbl">Classe</div><div class="val">${cm?fmt(cm):'—'}</div></div><div class="kpi orange"><div class="lbl">Écart</div><div class="val" style="color:${ec>=0?'var(--success)':'var(--danger)'}">${ec!=null?(ec>=0?'+':'')+fmt(ec):'—'}</div></div><div class="kpi purple"><div class="lbl">Rang</div><div class="val">${rank||'—'}/${ranked.length}</div></div>`;
   const weeks = [...new Set(evaluations.map(e=>e.semaine))].sort((a,b)=>a-b);
@@ -2113,28 +1831,22 @@ async function deleteEval(id){ if(!confirm('Supprimer ?')) return; const { error
 window.deleteEval = deleteEval;
 
 function loadNotesTable(){
-  const eid = $('selectEval').value;
-  if (!eid){ $('tbodyNotes').innerHTML=''; $('saveNotesBtn').disabled=true; return; }
-  const ev = evaluations.find(e=>e.id===eid);
-  $('saveNotesBtn').disabled=false;
-  $('notesHint').textContent = `${ev.titre} · Barème ${ev.bareme}`;
+  const eid = $('selectEval').value; if (!eid){ $('tbodyNotes').innerHTML=''; $('saveNotesBtn').disabled=true; return; }
+  const ev = evaluations.find(e=>e.id===eid); $('saveNotesBtn').disabled=false; $('notesHint').textContent = `${ev.titre} · Barème ${ev.bareme}`;
   $('tbodyNotes').innerHTML = students.map(s=>{
     const g = grades.find(x=>x.student_id===s.id && x.evaluation_id===eid);
-    return `<tr data-sid="${s.id}"><td><strong>${esc(displayStudentName(s))}</strong></td><td><input type="number" class="input sc-in" value="${g?.score??''}" min="0" max="${ev.bareme}" step="0.25" style="width:82px" oninput="update20(this,${ev.bareme})" /> /${ev.bareme}</td><td class="sc20" style="font-weight:800">${g&&!g.absent&&g.score!=null?((Number(g.score)/Number(ev.bareme))*20).toFixed(2):'—'}</td><td><input type="checkbox" class="ab-in" ${g?.absent?'checked':''} /></td><td><input type="text" class="input cm-in" value="${esc(g?.commentaire||'')}" style="width:100%" /></td></tr>`;
+    return `<tr data-sid="${s.id}"><td>${getHorizontalNameHtml(s)}</td><td><input type="number" class="input sc-in" value="${g?.score??''}" min="0" max="${ev.bareme}" step="0.25" style="width:82px" oninput="update20(this,${ev.bareme})" /> /${ev.bareme}</td><td class="sc20" style="font-weight:800">${g&&!g.absent&&g.score!=null?((Number(g.score)/Number(ev.bareme))*20).toFixed(2):'—'}</td><td><input type="checkbox" class="ab-in" ${g?.absent?'checked':''} /></td><td><input type="text" class="input cm-in" value="${esc(g?.commentaire||'')}" style="width:100%" /></td></tr>`;
   }).join('');
 }
 window.loadNotesTable = loadNotesTable;
-
 function update20(input, bareme){ const v = input.value===''?null:Number(input.value); input.closest('tr').querySelector('.sc20').textContent = v==null?'—':((v/bareme)*20).toFixed(2); }
 window.update20 = update20;
 
 async function saveAllNotes(){
-  const eid = $('selectEval').value; if (!eid) return;
-  let saved = 0;
+  const eid = $('selectEval').value; if (!eid) return; let saved = 0;
   for (const tr of document.querySelectorAll('#tbodyNotes tr[data-sid]')){
     const sid = tr.dataset.sid, sc = tr.querySelector('.sc-in').value, ab = tr.querySelector('.ab-in').checked, cm = tr.querySelector('.cm-in').value.trim()||null, score = sc===''?null:Number(sc);
-    const existing = grades.find(g=>g.student_id===sid && g.evaluation_id===eid);
-    const payload = { student_id:sid, evaluation_id:eid, score, absent:ab, commentaire:cm };
+    const existing = grades.find(g=>g.student_id===sid && g.evaluation_id===eid), payload = { student_id:sid, evaluation_id:eid, score, absent:ab, commentaire:cm };
     if (existing){ const { error } = await sb.from('grades').update(payload).eq('id',existing.id); if(!error) saved++; }
     else if (score!=null || ab){ const { error } = await sb.from('grades').insert(payload); if(!error) saved++; }
   }
@@ -2158,8 +1870,7 @@ async function saveMaterial(){
     else { latexSource=$('matLatexCode').value.trim(); if(!latexSource) throw new Error('Code requis'); const path=`cours/${Date.now()}_${title.replace(/[^a-zA-Z0-9._-]/g,'_')}.tex`; const blob=new Blob([latexSource],{type:'text/plain'}); const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path,blob,{contentType:'text/plain'}); if(upErr) throw upErr; fileUrl=sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl; fileName=title+'.tex'; }
     await sb.from('course_materials').insert({ title, category:'cours', week, source_type:src, file_url:fileUrl, latex_source:latexSource, file_name:fileName, uploaded_by:currentUser?.name||'Staff', description:desc });
     toast('✅ Enregistré'); closeModal('modalMaterial'); await loadCourseMaterials(); renderMaterials();
-  } catch(err) { toast(err.message,'err'); }
-  finally { btn.disabled=false; }
+  } catch(err) { toast(err.message,'err'); } finally { btn.disabled=false; }
 }
 window.saveMaterial = saveMaterial;
 
@@ -2171,7 +1882,6 @@ function renderMaterials(){
   }).join('') || '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:28px">Aucune fiche.</div>';
 }
 window.renderMaterials = renderMaterials;
-
 async function deleteMaterial(id){ if(!confirm('Supprimer ?')) return; const { error } = await sb.from('course_materials').delete().eq('id',id); if(error){ toast(error.message,'err'); return; } toast('Supprimée'); await loadCourseMaterials(); renderMaterials(); }
 window.deleteMaterial = deleteMaterial;
 
@@ -2180,12 +1890,12 @@ function renderStaffTable(){ $('tbodyStaff').innerHTML = staffList.map(s=>`<tr><
 
 function updateCreateFields(){
   const t=$('createType').value;
-  $('fieldEmailLabel').textContent = t==='staff'?'Code d\'accès (7 chiffres)':'Nom';
+  $('fieldEmailLabel').textContent = t==='staff'?'Code d\'accès (7 chiffres)':'Prénom';
   $('fieldPasswordLabel').textContent = t==='staff'?'Code d\'accès (7 chiffres)':'Code (6 chiffres)';
   $('fieldRoleGroup').style.display = t==='staff'?'block':'none';
   $('createClasseGroup').style.display = t==='student'?'block':'none';
   if (t==='staff'){ $('createEmail').placeholder='1000001'; $('createPassword').placeholder='1000001'; $('createEmail').maxLength=7; $('createPassword').maxLength=7; }
-  else { $('createEmail').placeholder='Nom de l\'élève'; $('createPassword').placeholder='100058'; $('createEmail').maxLength=60; $('createPassword').maxLength=6; }
+  else { $('createEmail').placeholder='Prénom de l\'élève'; $('createPassword').placeholder='100058'; $('createEmail').maxLength=60; $('createPassword').maxLength=6; }
 }
 window.updateCreateFields = updateCreateFields;
 
@@ -2204,35 +1914,29 @@ async function adminCreateUser(){
       if (!code) code = await generateStaffCode();
       if (code.length !== 7) throw new Error('Code 7 chiffres requis.');
       const displayName = $('createName').value.trim() || ('Staff ' + code), role = $('createRole').value || 'teacher';
-      const { data: exist } = await sb.from('staff').select('id').eq('login_code', code).maybeSingle();
-      if (exist) throw new Error('Code déjà utilisé.');
-      const { error } = await sb.from('staff').insert({ id: uuid(), login_code: code, display_name: displayName, role, active: true });
-      if (error) throw error;
-      toast(`✅ Staff créé — Code : ${code}`);
-      $('createName').value = ''; $('createPassword').value = ''; $('createEmail').value = '';
+      const { data: exist } = await sb.from('staff').select('id').eq('login_code', code).maybeSingle(); if (exist) throw new Error('Code déjà utilisé.');
+      const { error } = await sb.from('staff').insert({ id: uuid(), login_code: code, display_name: displayName, role, active: true }); if (error) throw error;
+      toast(`✅ Staff créé — Code : ${code}`); $('createName').value = ''; $('createPassword').value = ''; $('createEmail').value = '';
     } else {
-      const nom = $('createEmail').value.trim(), prenom = $('createName').value.trim() || 'Nouveau', code = ($('createPassword').value || '').replace(/\D/g, '').slice(0, 6);
-      if (!nom) throw new Error('Nom requis.'); if (code.length !== 6) throw new Error('Code 6 chiffres requis.');
-      const { error } = await sb.from('students').insert({ nom, prenom, login_code: code, classe_id: $('createClasse').value || null, actif: true });
-      if (error) throw error;
-      toast(`✅ Élève créé — Code : ${code}`);
-      $('createEmail').value = ''; $('createPassword').value = ''; $('createName').value = '';
+      const prenom = $('createEmail').value.trim(), nom = $('createName').value.trim() || 'Nouveau', code = ($('createPassword').value || '').replace(/\D/g, '').slice(0, 6);
+      if (!prenom) throw new Error('Prénom requis.'); if (code.length !== 6) throw new Error('Code 6 chiffres requis.');
+      const { error } = await sb.from('students').insert({ nom, prenom, login_code: code, classe_id: $('createClasse').value || null, actif: true }); if (error) throw error;
+      toast(`✅ Élève créé — Code : ${code}`); $('createEmail').value = ''; $('createPassword').value = ''; $('createName').value = '';
     }
-    await loadStaffData(); if (mixNamesActive) buildRandomMixedIdentities(); renderClassesTable(); renderStaffTable();
-  } catch (err) { toast('Erreur: ' + err.message, 'err'); }
-  finally { btn.disabled = false; }
+    await loadStaffData(); buildPermutedTestIdentities(); renderClassesTable(); renderStaffTable();
+  } catch (err) { toast('Erreur: ' + err.message, 'err'); } finally { btn.disabled = false; }
 }
 window.adminCreateUser = adminCreateUser;
 
-function openModalStudent(){ $('sNom').value=''; $('sPrenom').value=''; $('sCode').value=''; openModal('modalStudent'); }
+function openModalStudent(){ $('sPrenom').value=''; $('sNom').value=''; $('sCode').value=''; openModal('modalStudent'); }
 window.openModalStudent = openModalStudent;
 async function saveStudent(){
-  const nom=$('sNom').value.trim(), prenom=$('sPrenom').value.trim(), classeId=$('sClasse').value||null;
-  if (!nom||!prenom){ toast('Nom et prénom requis','err'); return; }
+  const prenom=$('sPrenom').value.trim(), nom=$('sNom').value.trim(), classeId=$('sClasse').value||null;
+  if (!nom||!prenom){ toast('Prénom et nom requis','err'); return; }
   let code=$('sCode').value.trim(); if(!code) code=String(100058+Math.floor(Math.random()*900000)).slice(0,6);
   const { error } = await sb.from('students').insert({ nom, prenom, classe_id:classeId, login_code:code, actif:true });
   if (error){ toast(error.message,'err'); return; }
-  toast(`Élève ajouté — code: ${code}`); closeModal('modalStudent'); await loadStaffData(); if (mixNamesActive) buildRandomMixedIdentities(); renderStudents(); renderDashboard(); renderClassesTable();
+  toast(`Élève ajouté — code: ${code}`); closeModal('modalStudent'); await loadStaffData(); buildPermutedTestIdentities(); renderStudents(); renderDashboard(); renderClassesTable();
 }
 window.saveStudent = saveStudent;
 
@@ -2246,7 +1950,7 @@ async function saveEval(){
 }
 window.saveEval = saveEval;
 
-/* DASHBOARD ÉLÈVE */
+/* DASHBOARD ÉLÈVE & RAPPORT COMPARATIF PDF */
 function getStudentClassRanked(){
   const myId = String(currentUser.id), wVal = $('studentWeekFilter')?.value || 'all', eVal = $('studentEvalFilter')?.value || 'all';
   const classStudents = students.filter(s => s.classe_id === currentUser.data.classe_id);
@@ -2255,7 +1959,7 @@ function getStudentClassRanked(){
   scored.sort((a, b) => b.m - a.m);
   return scored.map((item, index) => ({
     id: item.id, rank: index + 1, total: scored.length, isMe: item.id === myId,
-    label: item.id === myId ? `⭐ ${currentUser.name} (Moi)` : displayStudentName(item.rawStudent),
+    label: item.id === myId ? `⭐ ${currentUser.name} (Moi)` : `Anonyme #${index + 1}`,
     m: item.m
   }));
 }
@@ -2263,17 +1967,12 @@ function getStudentClassRanked(){
 function renderStudentRankChart(){
   const ranked = getStudentClassRanked();
   if (!ranked.length) { if (charts['chartStudentRank']) { charts['chartStudentRank'].destroy(); delete charts['chartStudentRank']; } return; }
-  let list;
-  if (studentSuspenseMode) {
-    list = ultraRandomShuffle(ranked);
-    startSuspenseCountdown(true, Math.max(1000, animDurations.studentRankChart || SUSPENSE_BASE_MS));
-  } else {
-    list = ranked;
-    stopSuspenseCountdown(true);
-  }
+  let list = studentSuspenseMode ? ultraRandomShuffle(ranked) : ranked;
+  if (studentSuspenseMode) startSuspenseCountdown(true, Math.max(1000, animDurations.studentRankChart || SUSPENSE_BASE_MS));
+  else stopSuspenseCountdown(true);
   applyMobileChartScrollWidth('wrap-chartStudentRank', list.length, false);
   const cm = mean(ranked.map(x => x.m));
-  const datasets = [{ label: 'Moyenne /20', data: list.map(x => Number(x.m.toFixed(2))), backgroundColor: list.map(x => x.isMe ? '#3b82f6' : (x.m >= 10 ? 'rgba(16,185,129,.5)' : 'rgba(239,68,68,.5)')), borderColor: list.map(x => x.isMe ? '#1d4ed8' : 'transparent'), borderWidth: list.map(x => x.isMe ? 2 : 0), borderRadius: 6 }];
+  const datasets = [{ label: 'Moyenne /20', data: list.map(x => Number(x.m.toFixed(2))), backgroundColor: list.map(x => x.isMe ? '#3b82f6' : (x.m >= 10 ? 'rgba(16,185,129,.45)' : 'rgba(239,68,68,.45)')), borderColor: list.map(x => x.isMe ? '#1d4ed8' : 'transparent'), borderWidth: list.map(x => x.isMe ? 2 : 0), borderRadius: 6 }];
   if (studentShowAvg && cm > 0) datasets.push({ label: `Moy. classe (${fmt(cm)})`, data: list.map(() => cm), type: 'line', borderColor: '#f59e0b', borderDash: [7,4], borderWidth: 2.2, pointRadius: 0, fill: false });
   if (studentShowPass) datasets.push({ label: 'Seuil 10/20', data: list.map(() => 10), type: 'line', borderColor: '#ef4444', borderDash: [3,3], borderWidth: 2, pointRadius: 0, fill: false });
   const isDark = document.body.classList.contains('dark');
@@ -2282,6 +1981,80 @@ function renderStudentRankChart(){
     suspenseEasing: studentSuspenseMode ? 'easeOutCubic' : 'easeInOutQuart',
     plugins: { barTopLabels: { enabled: true, labels: list.map(x => `${x.label} — ${fmt(x.m)}`), color: isDark ? '#eef4fa' : '#17233c' } }
   });
+}
+
+function renderParentReportZone(scopedEvals, scopedBehaviors, myMean, cm, meEntry){
+  if ($('reportScopeChip')) $('reportScopeChip').textContent = getCurrentStudentScopeLabel();
+
+  // 1. Discipline & Préparation (moyenne des critères comportementaux /20)
+  const discScores = scopedBehaviors.map(b => mean([toScore(b.prep_done), toScore(b.lesson_written), toScore(b.attention), toScore(b.participation)]));
+  const discVal = discScores.length ? mean(discScores) : null;
+  const discPct = discVal != null ? Math.min(100, Math.round((discVal / 20) * 100)) : 0;
+
+  // 2. Avancement & Régularité (% de contrôles passés & réussis >= 10/20)
+  const totalEvCount = scopedEvals.length;
+  const doneScores = scopedEvals.map(e => scoreAtEval(currentUser.id, e.id)).filter(x => x != null);
+  const passEvCount = doneScores.filter(x => x >= 10).length;
+  const advPct = totalEvCount ? Math.min(100, Math.round((doneScores.length / totalEvCount) * 100)) : 0;
+
+  // 3. Participation & Engagement (/20)
+  const partScores = scopedBehaviors.map(b => toScore(b.participation));
+  const partVal = partScores.length ? mean(partScores) : null;
+  const partPct = partVal != null ? Math.min(100, Math.round((partVal / 20) * 100)) : 0;
+
+  // 4. Durée d'exécution des contrôles (ex: 18 min / 30 min vs moyenne classe)
+  const durPairs = scopedEvals.filter(e => scoreAtEval(currentUser.id, e.id) != null).map(e => getEvalDurationInfo(currentUser.id, e));
+  const myDurSum = durPairs.reduce((s, d) => s + d.doneMin, 0);
+  const maxDurSum = durPairs.reduce((s, d) => s + d.totalMin, 0);
+  const avgDurSum = durPairs.reduce((s, d) => s + d.avgMin, 0);
+  const durPct = maxDurSum ? Math.min(100, Math.round((myDurSum / maxDurSum) * 100)) : 0;
+
+  $('reportFourPillars').innerHTML = `
+    <div class="report-pillar">
+      <div class="report-pillar-top"><span class="report-pillar-title">1. Discipline</span><span class="report-pillar-val">${discVal!=null?fmt(discVal)+'/20':'—'}</span></div>
+      <div class="progress-mini"><span style="width:${discPct}%"></span></div>
+      <div class="report-pillar-cmp">${scopedBehaviors.length} semaine(s) observée(s)</div>
+      <div class="report-pillar-note">Préparation, tenue du cahier, attention et comportement en classe.</div>
+    </div>
+    <div class="report-pillar">
+      <div class="report-pillar-top"><span class="report-pillar-title">2. Avancement</span><span class="report-pillar-val">${advPct}%</span></div>
+      <div class="progress-mini"><span style="width:${advPct}%"></span></div>
+      <div class="report-pillar-cmp">${doneScores.length}/${totalEvCount} contrôle(s) · ${passEvCount} ≥ 10/20</div>
+      <div class="report-pillar-note">Progression dans le programme et validation des contrôles.</div>
+    </div>
+    <div class="report-pillar">
+      <div class="report-pillar-top"><span class="report-pillar-title">3. Participation</span><span class="report-pillar-val">${partVal!=null?fmt(partVal)+'/20':'—'}</span></div>
+      <div class="progress-mini"><span style="width:${partPct}%"></span></div>
+      <div class="report-pillar-cmp">${partVal!=null?(partVal>=12?'Active & régulière':'À encourager'):'—'}</div>
+      <div class="report-pillar-note">Implication orale et réactivité lors des séances.</div>
+    </div>
+    <div class="report-pillar">
+      <div class="report-pillar-top"><span class="report-pillar-title">4. Durée contrôle</span><span class="report-pillar-val">${durPairs.length ? myDurSum+'/'+maxDurSum+' min' : '—'}</span></div>
+      <div class="progress-mini"><span style="width:${durPct}%"></span></div>
+      <div class="report-pillar-cmp">${durPairs.length ? `Moy. classe : ${avgDurSum}/${maxDurSum} min` : 'Aucun contrôle'}</div>
+      <div class="report-pillar-note">Temps consacré à finir les contrôles par rapport à la durée prévue.</div>
+    </div>`;
+
+  const diff = (myMean != null && cm != null) ? (myMean - cm) : null;
+  const cmpText = diff == null
+    ? 'Données insuffisantes pour établir la comparaison sur ce filtre.'
+    : (diff >= 0
+      ? `Position favorable : +${fmt(diff)} pt(s) au-dessus de la moyenne de classe (${fmt(cm)}/20), classé ${meEntry ? '#'+meEntry.rank+'/'+meEntry.total : '—'}.`
+      : `Marge de progression : ${fmt(Math.abs(diff))} pt(s) sous la moyenne de classe (${fmt(cm)}/20), classé ${meEntry ? '#'+meEntry.rank+'/'+meEntry.total : '—'}.`);
+
+  const durCmpText = durPairs.length
+    ? (myDurSum <= avgDurSum
+      ? `Rapidité efficace : ${myDurSum} min vs ${avgDurSum} min en moyenne dans la classe.`
+      : `Rythme posé : ${myDurSum} min vs ${avgDurSum} min en moyenne dans la classe.`)
+    : 'Durée non mesurée sur cette sélection.';
+
+  $('reportComparisonSummary').innerHTML = `
+    <div class="insight-item"><i class="fas fa-scale-balanced"></i><div><strong>Comparaison avec la classe</strong><span>${esc(cmpText)}</span></div></div>
+    <div class="insight-item"><i class="fas fa-stopwatch" style="color:var(--purple)"></i><div><strong>Analyse du temps de contrôle</strong><span>${esc(durCmpText)}</span></div></div>`;
+
+  if ($('pdfReportMeta')) {
+    $('pdfReportMeta').textContent = `Élève : ${currentUser.name} · Périmètre : ${getCurrentStudentScopeLabel()} · Édité le ${new Date().toLocaleDateString('fr-FR')}`;
+  }
 }
 
 function renderStudentDash(){
@@ -2299,12 +2072,13 @@ function renderStudentDash(){
     <div class="kpi green"><div class="lbl">Moy. classe</div><div class="val">${cm!=null?fmt(cm):'—'}</div><div class="sub-lbl">${ranked.length} noté(s)</div></div>
     <div class="kpi orange"><div class="lbl">Écart</div><div class="val" style="color:${diff!=null&&diff>=0?'var(--success)':'var(--danger)'}">${diff!=null?(diff>=0?'+':'')+fmt(diff):'—'}</div><div class="sub-lbl">Points /20</div></div>
     <div class="kpi purple"><div class="lbl">Mon rang</div><div class="val">${meEntry ? meEntry.rank+'/'+meEntry.total : '—'}</div><div class="sub-lbl">Classe</div></div>
-    <div class="kpi green"><div class="lbl">Comportement</div><div class="val">${behavAvg!=null?fmt(behavAvg)+'/20':'—'}</div><div class="sub-lbl">${latestBehav ? 'S'+latestBehav.semaine : '—'}</div></div>`;
+    <div class="kpi green"><div class="lbl">Discipline</div><div class="val">${behavAvg!=null?fmt(behavAvg)+'/20':'—'}</div><div class="sub-lbl">${latestBehav ? 'S'+latestBehav.semaine : '—'}</div></div>`;
 
   $('studentInsights').innerHTML = `
-    <div class="insight-item"><i class="fas fa-shuffle"></i><div><strong>Camarades mixés</strong><span>Votre nom (${esc(currentUser.name)}) est exact ; les autres élèves ont des noms/prénoms mixés.</span></div></div>
+    <div class="insight-item"><i class="fas fa-user-secret"></i><div><strong>Intimité protégée</strong><span>Les autres élèves apparaissent sous forme anonyme ; seul votre profil (${esc(currentUser.name)}) est nominatif.</span></div></div>
     <div class="insight-item"><i class="fas fa-chart-line"></i><div><strong>Filtre : ${esc(scopeLabel)}</strong><span>${diff == null ? 'Aucune note.' : (diff >= 0 ? `+${fmt(diff)} pt(s) au-dessus de la classe.` : `${fmt(Math.abs(diff))} pt(s) sous la classe.`)}</span></div></div>`;
 
+  renderParentReportZone(getScopedEvaluations(wVal, eVal), scopedBehaviors, my, cm, meEntry);
   renderStudentRankChart();
 
   const weeks = [...new Set(evaluations.map(e=>e.semaine))].sort((a,b)=>a-b);
@@ -2325,15 +2099,25 @@ function renderStudentDash(){
   } else if (charts['chartStudentBehavior']) { charts['chartStudentBehavior'].destroy(); delete charts['chartStudentBehavior']; }
 
   const allRemarks = [];
-  scopedBehaviors.forEach(b => { if (b.teacher_note) allRemarks.push({ badge: `Comportement · S${b.semaine||1}`, author: 'Enseignant', text: b.teacher_note, tone: b.severity==='good'?'pos':(b.severity==='critical'||b.severity==='weak'?'neg':'') }); });
+  scopedBehaviors.forEach(b => { if (b.teacher_note) allRemarks.push({ badge: `Discipline · S${b.semaine||1}`, author: 'Enseignant', text: b.teacher_note, tone: b.severity==='good'?'pos':(b.severity==='critical'||b.severity==='weak'?'neg':'') }); });
   observations.forEach(o => allRemarks.push({ badge: o.type || 'Observation', author: o.teacher_name || 'Enseignant', text: o.content, tone: o.severity>0?'pos':(o.severity<0?'neg':'') }));
   $('studentRemarksList').innerHTML = allRemarks.map(r => `<div class="hi-remark-card ${r.tone}"><div class="hi-remark-head"><span>${esc(r.badge)}</span><span>${esc(r.author)}</span></div><div class="hi-remark-body">${esc(r.text)}</div></div>`).join('') || '<div class="hi-empty">Aucune remarque.</div>';
 
   $('studentNotesTable').innerHTML = getScopedEvaluations(wVal, eVal).map(e=>{
     const myScore = scoreAtEval(currentUser.id, e.id), cMean = classMeanAtEval(e.id), g = grades.find(x=>String(x.student_id)===String(currentUser.id) && String(x.evaluation_id)===String(e.id));
     const d = (myScore != null && cMean != null) ? (myScore - cMean) : null;
-    return `<tr><td><strong>${esc(e.titre)}</strong></td><td>S${e.semaine}</td><td>${g?.absent ? '<span class="chip bad">Absent</span>' : (g?.score != null ? `${g.score}/${e.bareme}` : '—')}</td><td>${myScore!=null?`<strong>${fmt(myScore)}</strong>/20`:'—'}</td><td>${cMean!=null?fmt(cMean)+'/20':'—'}</td><td>${d!=null?`<span class="chip ${d>=0?'good':'warn'}">${d>=0?'+':''}${fmt(d)}</span>`:'—'}</td><td>${esc(g?.commentaire||'—')}</td></tr>`;
-  }).join('') || '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--muted)">Aucune note</td></tr>';
+    const dur = (myScore != null) ? getEvalDurationInfo(currentUser.id, e) : null;
+    return `<tr>
+      <td><strong>${esc(e.titre)}</strong></td>
+      <td>S${e.semaine}</td>
+      <td>${g?.absent ? '<span class="chip bad">Absent</span>' : (g?.score != null ? `${g.score}/${e.bareme}` : '—')}</td>
+      <td>${myScore!=null?`<strong>${fmt(myScore)}</strong>/20`:'—'}</td>
+      <td>${dur ? `<span class="chip info">${dur.doneMin} min / ${dur.totalMin} min</span>` : '—'}</td>
+      <td>${cMean!=null?fmt(cMean)+'/20':'—'}</td>
+      <td>${d!=null?`<span class="chip ${d>=0?'good':'warn'}">${d>=0?'+':''}${fmt(d)}</span>`:'—'}</td>
+      <td>${esc(g?.commentaire||'—')}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted)">Aucune note</td></tr>';
 
   const sevMap = { good: ['good','Bon'], average: ['warn','Moyen'], weak: ['bad','Faible'], critical: ['critical','Critique'] };
   $('studentBehaviorTable').innerHTML = scopedBehaviors.map(b => {
@@ -2341,7 +2125,7 @@ function renderStudentDash(){
     return `<tr><td><strong>S${b.semaine || 1}</strong></td><td><span class="score-badge ${scoreClass(prep)}">${prep}</span></td><td><span class="score-badge ${scoreClass(lesson)}">${lesson}</span></td><td><span class="score-badge ${scoreClass(att)}">${att}</span></td><td><span class="score-badge ${scoreClass(part)}">${part}</span></td><td><strong>${b.weekly_rank || '—'}</strong></td><td><span class="chip ${sCls}">${sLbl}</span></td><td>${esc(b.teacher_note || '—')}</td></tr>`;
   }).join('') || '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--muted)">Aucun relevé</td></tr>';
 
-  $('studentAnonRankTable').innerHTML = ranked.map(item => `<tr class="${item.isMe ? 'me-row' : ''}"><td><strong>#${item.rank}</strong>/${item.total}</td><td>${esc(item.label)} ${item.isMe ? '<span class="chip me">Moi</span>' : '<span class="chip info">Mixé</span>'}</td><td><strong>${fmt(item.m)}</strong>/20</td><td>${cm != null ? `${(item.m-cm)>=0?'+':''}${fmt(item.m-cm)}` : '—'}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--muted)">Aucun classement</td></tr>';
+  $('studentAnonRankTable').innerHTML = ranked.map(item => `<tr class="${item.isMe ? 'me-row' : ''}"><td><strong>#${item.rank}</strong>/${item.total}</td><td>${esc(item.label)} ${item.isMe ? '<span class="chip me">Moi</span>' : '<span class="chip info">Anonyme</span>'}</td><td><strong>${fmt(item.m)}</strong>/20</td><td>${cm != null ? `${(item.m-cm)>=0?'+':''}${fmt(item.m-cm)}` : '—'}</td></tr>`).join('') || '<tr><td colspan="4" style="text-align:center;padding:24px;color:var(--muted)">Aucun classement</td></tr>';
 }
 
 function exportGradesCSV(){
@@ -2349,12 +2133,12 @@ function exportGradesCSV(){
   const wVal = currentUser?.role === 'student' ? ($('studentWeekFilter')?.value || 'all') : ($('dashWeekFilter')?.value || 'all');
   const eVal = currentUser?.role === 'student' ? ($('studentEvalFilter')?.value || 'all') : ($('dashEvalFilter')?.value || 'all');
   const rows = [['Rang','Identite','Classe','Periode','Moyenne_sur_20']];
-  const list = students.map(s => ({ label: displayStudentName(s), cls: classes.find(c=>c.id===s.classe_id)?.nom || '', m: studentMeanScoped(s.id, wVal, eVal) })).sort((a,b)=>(b.m??-1)-(a.m??-1));
+  const list = students.map(s => ({ label: displayStudentNameText(s), cls: classes.find(c=>c.id===s.classe_id)?.nom || '', m: studentMeanScoped(s.id, wVal, eVal) })).sort((a,b)=>(b.m??-1)-(a.m??-1));
   const scope = currentUser?.role === 'student' ? getCurrentStudentScopeLabel() : getCurrentDashScopeLabel();
   list.forEach((r, i) => rows.push([i+1, `"${r.label.replace(/"/g,'""')}"`, `"${r.cls.replace(/"/g,'""')}"`, `"${scope.replace(/"/g,'""')}"`, r.m!=null?r.m.toFixed(2):'']));
   const blob = new Blob(['\uFEFF' + rows.map(r => r.join(';')).join('\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob), a = document.createElement('a');
-  a.href = url; a.download = `resultats_${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(url);
+  a.href = url; a.download = `rapport_resultats_${new Date().toISOString().slice(0,10)}.csv`; a.click(); URL.revokeObjectURL(url);
   toast('📥 CSV exporté');
 }
 window.exportGradesCSV = exportGradesCSV;
@@ -2367,14 +2151,10 @@ async function bootstrapFirstAdmin(){
   const displayName = prompt('👤 Nom affiché :', 'M. Le Directeur') || 'Directeur';
   const btn = $('loginBtn'); btn.disabled = true;
   try {
-    const { data: exist } = await sb.from('staff').select('id').eq('login_code', cleanCode).maybeSingle();
-    if (exist) { alert('⚠️ Code déjà utilisé.'); return; }
-    const { error } = await sb.from('staff').insert({ id: uuid(), login_code: cleanCode, display_name: displayName, role: 'director', active: true });
-    if (error) throw error;
-    alert(`✅ Admin créé ! Code : ${cleanCode}`);
-    $('loginCodeStaff').value = cleanCode;
-  } catch (err) { alert('Erreur : ' + err.message); }
-  finally { btn.disabled = false; }
+    const { data: exist } = await sb.from('staff').select('id').eq('login_code', cleanCode).maybeSingle(); if (exist) { alert('⚠️ Code déjà utilisé.'); return; }
+    const { error } = await sb.from('staff').insert({ id: uuid(), login_code: cleanCode, display_name: displayName, role: 'director', active: true }); if (error) throw error;
+    alert(`✅ Admin créé ! Code : ${cleanCode}`); $('loginCodeStaff').value = cleanCode;
+  } catch (err) { alert('Erreur : ' + err.message); } finally { btn.disabled = false; }
 }
 window.bootstrapFirstAdmin = bootstrapFirstAdmin;
 
